@@ -895,4 +895,23 @@
     max-height: 88vh;
     border-radius: 8px;
   }
+
+  // Pie de foto sobre el borde inferior de la imagen (el diálogo mide lo
+  // mismo que la foto, así que no empuja el alto ni se sale de 88vh).
+  &__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 28px 16px 12px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+    color: var(--vn-blanco);
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+
+    &[hidden] { display: none; }
+  }
 }

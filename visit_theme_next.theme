@@ -62,6 +62,9 @@ function _visit_theme_next_gallery_images(\Drupal\node\NodeInterface $node): arr
       'thumb' => _visit_theme_next_image_style_url($uri, 'vn_gallery'),
       'full' => $file_url_generator->generateString($uri),
       'alt' => $item->alt,
+      // Pie de foto (campo "Título" de la imagen), como el data-caption de
+      // Fancybox en el tema anterior.
+      'title' => trim((string) $item->title),
     ];
   }
   return $images;

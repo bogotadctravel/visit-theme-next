@@ -719,11 +719,17 @@
     modal.dataset.vnInit = '1';
 
     var img = document.getElementById('galleryModalImg');
+    var caption = document.getElementById('galleryModalCaption');
     var focus = modalFocus(modal);
-    var open = function (src, alt) {
+    var open = function (src, alt, text) {
       if (!img) return;
       img.src = src;
       img.alt = alt || '';
+      // Pie de foto (campo "Título" de la imagen en field_picgallery).
+      if (caption) {
+        caption.textContent = text || '';
+        caption.hidden = !text;
+      }
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
       focus.opened();
@@ -738,7 +744,7 @@
     document.querySelectorAll('.place-gallery__item[data-gallery-src]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var el = btn.querySelector('img');
-        open(btn.dataset.gallerySrc, el ? el.alt : '');
+        open(btn.dataset.gallerySrc, el ? el.alt : '', btn.dataset.galleryCaption || '');
       });
     });
     modal.querySelectorAll('[data-modal-close]').forEach(function (el) {
@@ -943,10 +949,40 @@
     document.head.appendChild(script);
   }
 
+  // Pies de foto en el cuerpo de los artículos (portado del script de
+  // visit_theme/node--article--full): cada <img> del body que no esté ya en
+  // un <figure> se envuelve en <figure> y su title (o, si no tiene, su alt)
+  // se muestra como <figcaption>. Va antes de initCat() para que el "Leer
+  // más" mida el alto con los pies ya puestos.
+  function initBodyCaptions() {
+    document.querySelectorAll('.vn-blog-single .cat-intro__body img').forEach(function (img) {
+      if (img.closest('figure')) return;
+      var title = (img.getAttribute('title') || '').trim();
+      var alt = (img.getAttribute('alt') || '').trim();
+      var text = title || alt;
+      if (!text) return;
+
+      // Si la imagen está dentro de un enlace, se envuelve el enlace completo.
+      var target = img.parentNode.tagName === 'A' && img.parentNode.children.length === 1 ? img.parentNode : img;
+      var figure = document.createElement('figure');
+      figure.className = 'vn-body-figure';
+      var figcaption = document.createElement('figcaption');
+      figcaption.className = 'vn-body-figure__caption';
+      figcaption.textContent = text;
+      // Si el pie repite el alt, el lector de pantalla no lo lee dos veces.
+      if (text === alt) figcaption.setAttribute('aria-hidden', 'true');
+
+      target.parentNode.insertBefore(figure, target);
+      figure.appendChild(target);
+      figure.appendChild(figcaption);
+    });
+  }
+
   function init() {
     initHeader();
     document.querySelectorAll('.js-live-search').forEach(initLiveSearch);
     initHome();
+    initBodyCaptions();
     initCat();
     initPlace();
     initGuias();

@@ -103,7 +103,7 @@
           <ul class="place-gallery">
             {% for item in vn_gallery_images|default([])|slice(0, 8) %}
             <li>
-              <button class="place-gallery__item" type="button" data-gallery-src="{{ item.full }}" aria-label="{{ 'Ver foto'|t }}">
+              <button class="place-gallery__item" type="button" data-gallery-src="{{ item.full }}"{% if item.title %} data-gallery-caption="{{ item.title }}"{% endif %} aria-label="{{ 'Ver foto'|t }}">
                 <img src="{{ item.thumb }}" alt="{{ item.alt }}" loading="lazy" decoding="async">
               </button>
             </li>
@@ -204,5 +204,6 @@
   <div class="vn-modal__dialog vn-modal__dialog--image" role="dialog" aria-modal="true" aria-label="{{ 'Foto de la galería'|t }}">
     <button class="vn-modal__close" type="button" data-modal-close aria-label="{{ 'ui.close'|t }}"><span aria-hidden="true">&times;</span></button>
     <img class="vn-modal__image" id="galleryModalImg" src="" alt="">
+    <p class="vn-modal__caption" id="galleryModalCaption" hidden></p>
   </div>
 </div>
