@@ -53,6 +53,15 @@
         </button>
         {% endif %}
 
+        {#- Reseña en audio (audioguía). preload="none": los MP3 pesan hasta
+            10 MB y solo se descargan al darle play. -#}
+        {% if node.field_audio.entity and file_url(node.field_audio.entity.fileuri) %}
+        <div class="place-block">
+          <h2 class="place-block__title">🎧 {{ 'ui.listen_audio_guide'|t }}</h2>
+          <div class="place-audio"><audio controls preload="none"><source src="{{ file_url(node.field_audio.entity.fileuri) }}" type="audio/mpeg"></audio></div>
+        </div>
+        {% endif %}
+
         {# Galería y mapa viven aquí (no como secciones aparte a ancho completo)
            para que el sidebar sticky tenga contenido al lado y no quede un
            hueco en blanco cuando el cuerpo de texto es corto. #}
