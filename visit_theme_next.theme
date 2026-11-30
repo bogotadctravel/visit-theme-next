@@ -317,6 +317,11 @@ function _visit_theme_next_category_teasers(string $type, int $tid, int $limit):
     ->condition('type', $type)
     ->condition('status', 1)
     ->condition('langcode', $langcode)
+    // Los marcados "Fijado en la parte superior de las listas" van primero
+    // (p. ej. Salitre Mágico y Mundo Aventura en Atracciones y entretenimiento);
+    // el resto conserva el orden de siempre (nid).
+    ->sort('sticky', 'DESC')
+    ->sort('nid', 'ASC')
     ->range(0, $limit)
     ->accessCheck(TRUE);
   $query->condition($query->orConditionGroup()
