@@ -95,7 +95,17 @@
       // Al salir por teclado del último elemento operable del desplegable
       // (o de cualquier punto dentro de él), cerrarlo en vez de dejarlo
       // visualmente abierto mientras el foco sigue avanzando por la página.
+      // (En Safari un clic en un enlace no lo enfoca: relatedTarget llega null;
+      // no cerrar mientras haya un clic en curso dentro del desplegable.)
+      var pointerInside = false;
+      [dd, menu].forEach(function (el) {
+        el.addEventListener('mousedown', function () { pointerInside = true; });
+        el.addEventListener('touchstart', function () { pointerInside = true; }, { passive: true });
+      });
+      document.addEventListener('mouseup', function () { setTimeout(function () { pointerInside = false; }, 0); });
+      document.addEventListener('touchend', function () { setTimeout(function () { pointerInside = false; }, 0); });
       dd.addEventListener('focusout', function (e) {
+        if (pointerInside) return;
         if (!dd.contains(e.relatedTarget)) hideMenu(dd);
       });
     });
@@ -421,7 +431,19 @@
       else links[at - 1].focus();
     });
     document.addEventListener('click', function (e) { if (!comp.contains(e.target)) close(); });
-    comp.addEventListener('focusout', function (e) { if (!comp.contains(e.relatedTarget)) close(); });
+    // Safari no enfoca los enlaces al hacer clic: el focusout del campo llega
+    // con relatedTarget = null y cerraba la lista antes del click, así que el
+    // enlace nunca navegaba. Mientras haya un clic en curso dentro del
+    // componente, el cierre lo decide el listener de click de arriba.
+    var pointerInside = false;
+    comp.addEventListener('mousedown', function () { pointerInside = true; });
+    comp.addEventListener('touchstart', function () { pointerInside = true; }, { passive: true });
+    document.addEventListener('mouseup', function () { setTimeout(function () { pointerInside = false; }, 0); });
+    document.addEventListener('touchend', function () { setTimeout(function () { pointerInside = false; }, 0); });
+    comp.addEventListener('focusout', function (e) {
+      if (pointerInside) return;
+      if (!comp.contains(e.relatedTarget)) close();
+    });
     // Formulario (404): Enter/botón sin resultados aún → buscar ya.
     var form = input.form;
     if (form) form.addEventListener('submit', function (e) {
