@@ -462,11 +462,34 @@
       box-shadow: 0 10px 24px rgba(16, 27, 48, 0.12);
       transition: box-shadow var(--vn-transicion), border-color var(--vn-transicion);
     }
-    &__img {
+    // Marco de la foto: la imagen entera (contain), centrada según su
+    // proporción, sobre una copia difuminada que rellena el resto con sus
+    // propios colores (como Instagram).
+    &__frame {
+      position: relative;
       display: block;
       width: 100%;
       height: 100%;
+      overflow: hidden;
+      background: var(--vn-azul-marino);
+    }
+    &__blur {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
+      filter: blur(28px) saturate(1.2);
+      transform: scale(1.2);
+      pointer-events: none;
+    }
+    &__img {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
       transition: transform 420ms cubic-bezier(0.25, 0.8, 0.25, 1);
     }
     &__caption {

@@ -116,7 +116,11 @@
       <li>
         <a class="card-evento" href="{{ item.url }}">
           <span class="card-evento__media">
-            <img class="card-evento__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async">
+            {# Foto completa (contain) sobre una copia difuminada que rellena la tarjeta. #}
+            <span class="card-evento__frame">
+              <img class="card-evento__blur" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+              <img class="card-evento__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async">
+            </span>
             <span class="card-evento__caption">
               <span class="card-evento__banner">
                 <span class="card-evento__title">{{ item.title }}</span>
