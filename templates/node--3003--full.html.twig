@@ -101,6 +101,9 @@
         <section class="panel panel-trip" aria-label="{{ 'Mi viaje'|t }}">
           <div class="panel-head">
             <h2>{{ 'Mi viaje'|t }}</h2>
+            {# Quita todo lo agregado para empezar de nuevo (pide confirmación).
+               Arriba y no al pie: allí lo tapa el botón flotante de Candelaria. #}
+            <button type="button" class="link-btn trip-clear" id="clearTrip" hidden>{{ 'Limpiar viaje'|t }}</button>
             <span class="panel-count" id="tripCount">0</span>
           </div>
           <ul class="trip-list" id="tripList"></ul>

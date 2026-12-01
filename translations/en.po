@@ -899,3 +899,12 @@ msgstr "Link copied"
 
 msgid "Copia este enlace"
 msgstr "Copy this link"
+
+msgid "Limpiar viaje"
+msgstr "Clear trip"
+
+msgid "¿Quitar todos los lugares de tu viaje? Esta acción no se puede deshacer."
+msgstr "Remove all places from your trip? This can't be undone."
+
+msgid "Tu viaje quedó vacío. ¡Empieza de nuevo!"
+msgstr "Your trip is now empty. Start over!"

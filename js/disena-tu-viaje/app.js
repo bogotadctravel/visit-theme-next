@@ -756,11 +756,25 @@
       if (store) store.set(state.trip.map(id => `${byId(id).cat}.${id}`));
     }
     renderTripOnlyBtn();
+    $('#clearTrip').hidden = n === 0 || state.tripLoading;
     $('#saveTrip').disabled = n < 2 || state.tripLoading;
     $('#tripHint').textContent = n < 2
       ? (n === 0 ? Drupal.t('Agrega al menos 2 lugares para guardar tu itinerario.') : Drupal.t('Agrega 1 lugar más para guardar tu itinerario.'))
       : Drupal.t('Tu itinerario tiene !n lugares.', { '!n': n });
   }
+
+  // "Limpiar viaje": vacía Mi viaje (también el guardado en VNTrip) para empezar de nuevo.
+  $('#clearTrip').addEventListener('click', () => {
+    if (!state.trip.length || state.tripLoading) return;
+    if (!window.confirm(Drupal.t('¿Quitar todos los lugares de tu viaje? Esta acción no se puede deshacer.'))) return;
+    const wasTripOnly = state.tripOnly;
+    state.trip = [];
+    if (wasTripOnly) setTripOnly(false, true); // sin lugares no hay vista de itinerario
+    renderTrip();
+    refreshData(wasTripOnly); // marcadores y lista sin el estado "en tu viaje"
+    updateCardAddBtn();
+    toast(Drupal.t('Tu viaje quedó vacío. ¡Empieza de nuevo!'));
+  });
 
   /* ---------- Vista "Ver mi itinerario" (solo los lugares del viaje) ---------- */
 

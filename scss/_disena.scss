@@ -349,6 +349,8 @@ body.no-scroll { overflow: hidden; }
 
   .trip-foot { padding: 14px 16px 16px; border-top: 1px solid var(--line); background: #FAFBFC; }
   .trip-hint { margin: 0 0 10px; font-size: 12px; color: var(--muted); text-align: center; }
+  .panel-head .trip-clear { margin: 0 10px 0 auto; }
+  .trip-clear[hidden] { display: none; }
 
   /* ---------- Modal ---------- */
   .dtv-modal-backdrop {
