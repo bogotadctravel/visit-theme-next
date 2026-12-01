@@ -108,6 +108,68 @@
         if (pointerInside) return;
         if (!dd.contains(e.relatedTarget)) hideMenu(dd);
       });
+
+      // ── Teclado (Hallazgo 1 SANDI, revisión 2026-12) ──
+      // El disparador es role="button" (su clic nunca navega): Espacio
+      // también lo activa, y flecha abajo lo abre y entra al primer ítem.
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          btn.click();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          cancelClose();
+          open();
+          var first = isMega(menu) ? menu.querySelector('.megamenu__cat') : menu.querySelector('a[href]');
+          if (first) first.focus();
+        }
+      });
+      // Escape dentro del desplegable: cerrarlo y devolver el foco al disparador.
+      menu.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        hideMenu(dd);
+        btn.focus();
+      });
+      // Desplegable simple: flechas arriba/abajo recorren sus enlaces;
+      // izquierda/derecha pasan al ítem vecino del menú principal.
+      if (!isMega(menu)) {
+        menu.addEventListener('keydown', function (e) {
+          var links = [].slice.call(menu.querySelectorAll('a[href]'));
+          var i = links.indexOf(document.activeElement);
+          if (i === -1) return;
+          var target = null;
+          if (e.key === 'ArrowDown') target = links[(i + 1) % links.length];
+          else if (e.key === 'ArrowUp') target = i === 0 ? btn : links[i - 1];
+          else if (e.key === 'Home') target = links[0];
+          else if (e.key === 'End') target = links[links.length - 1];
+          else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            moveTop(btn, e.key === 'ArrowRight' ? 1 : -1);
+            return;
+          }
+          if (target) { e.preventDefault(); target.focus(); }
+        });
+      }
+    });
+
+    // Flechas izquierda/derecha entre los ítems del menú principal.
+    function isMega(menu) { return menu.classList.contains('megamenu'); }
+    var topLinks = [].slice.call(masthead.querySelectorAll('.mainnav > ul > li > .mainnav__link'));
+    function moveTop(from, dir) {
+      var i = topLinks.indexOf(from);
+      if (i === -1) return;
+      var next = topLinks[(i + dir + topLinks.length) % topLinks.length];
+      closeAll(null);
+      next.focus();
+    }
+    topLinks.forEach(function (link) {
+      link.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        moveTop(link, e.key === 'ArrowRight' ? 1 : -1);
+      });
     });
 
     window.addEventListener('resize', function () {
@@ -144,18 +206,41 @@
           if (!window.matchMedia(HOVER_QUERY).matches) return;
           showCat(cat.dataset.cat);
         });
+        // Tipo de puntero del último pointerdown sobre la categoría. Los
+        // clics que simulan los lectores de pantalla (Enter de JAWS/NVDA en
+        // modo exploración) y el teclado no traen pointerdown.
+        var lastPointer = '';
+        cat.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; });
         cat.addEventListener('click', function (e) {
-          // Escritorio con hover: el panel ya está abierto por mouseenter y el
+          var pointer = lastPointer;
+          lastPointer = '';
+          // Escritorio con mouse: el panel ya está abierto por mouseenter y el
           // clic sigue el enlace a la página de la categoría.
-          if (window.matchMedia(HOVER_QUERY).matches) return;
-          // Táctil / móvil: el toque despliega o recoge las subcategorías (el
-          // panel incluye "Ver toda la categoría" para entrar a ella).
+          if (pointer === 'mouse' && window.matchMedia(HOVER_QUERY).matches) return;
           e.preventDefault();
           e.stopPropagation();
-          if (cat.getAttribute('aria-expanded') === 'true') closeCats();
-          else showCat(cat.dataset.cat);
+          // Táctil / móvil: el toque despliega o recoge las subcategorías (el
+          // panel incluye "Ver toda la categoría" para entrar a ella).
+          if (pointer === 'touch' || pointer === 'pen') {
+            if (cat.getAttribute('aria-expanded') === 'true') closeCats();
+            else showCat(cat.dataset.cat);
+            return;
+          }
+          // Lector de pantalla / teclado (Hallazgo 1 SANDI, revisión
+          // 2026-12): hace lo que anuncia la instrucción — abre las
+          // subcategorías y lleva el foco a la primera ("Ver toda la
+          // categoría …"), en vez de navegar a la categoría.
+          showCat(cat.dataset.cat);
+          var links = openPanelLinks();
+          if (links.length) links[0].focus();
         });
-        cat.addEventListener('focus', function () { showCat(cat.dataset.cat); });
+        // Foco por teclado/lector: mostrar sus subcategorías. Si el foco viene
+        // de un toque o clic (Chrome Android enfoca el enlace al tocarlo), lo
+        // decide el clic; si no, el toque abría el panel y el clic lo cerraba.
+        cat.addEventListener('focus', function () {
+          if (lastPointer) return;
+          showCat(cat.dataset.cat);
+        });
 
         // .megamenu__cats (todas las categorías) termina en el DOM antes de
         // que empiece .megamenu__panels (todos los paneles): sin esto, Tab
@@ -164,23 +249,52 @@
         // hacia adelante desde una categoría, se entra directo a los
         // enlaces de su propio panel.
         cat.addEventListener('keydown', function (e) {
-          if (e.key !== 'Tab' || e.shiftKey) return;
-          var links = openPanelLinks();
-          if (links.length) { e.preventDefault(); links[0].focus(); }
+          var i = cats.indexOf(cat);
+          // Hallazgo 1 SANDI (revisión 2026-12): JAWS decía "para activar
+          // pulse Enter" y el Enter abría la página de la categoría en vez de
+          // sus subcategorías. Ahora Enter o flecha derecha entran al panel
+          // (su primer enlace es "Ver toda la categoría …", que sí navega),
+          // como lo anuncia la instrucción aria-describedby.
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight' || (e.key === 'Tab' && !e.shiftKey)) {
+            showCat(cat.dataset.cat);
+            var links = openPanelLinks();
+            if (links.length) { e.preventDefault(); links[0].focus(); }
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (e.key === 'ArrowDown') cats[(i + 1) % cats.length].focus();
+            else if (i === 0) { var toggle = mega.closest('.dropdown').querySelector('.dropdown__toggle'); if (toggle) toggle.focus(); }
+            else cats[i - 1].focus();
+          } else if (e.key === 'Home' || e.key === 'End') {
+            e.preventDefault();
+            cats[e.key === 'Home' ? 0 : cats.length - 1].focus();
+          }
         });
       });
 
       // Al salir del panel abierto: hacia adelante, seguir con la próxima
       // categoría (vuelve a entrar al flujo normal si no hay una siguiente);
       // hacia atrás desde su primer enlace, volver a la categoría que lo abrió.
-      var panelsWrap = mega.querySelector('.megamenu__panels');
-      if (panelsWrap) {
-        panelsWrap.addEventListener('keydown', function (e) {
-          if (e.key !== 'Tab') return;
+      // (Delegado en el megamenú: en móvil los paneles se mueven dentro de cada <li>.)
+      if (mega) {
+        mega.addEventListener('keydown', function (e) {
           var links = openPanelLinks();
           var idx = links.indexOf(e.target);
           if (idx === -1) return;
           var catIdx = openCatIndex();
+          // Flechas dentro del panel: derecha/abajo avanzan, izquierda/arriba
+          // retroceden; desde el primer enlace se vuelve a la categoría.
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            links[(idx + 1) % links.length].focus();
+            return;
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (idx > 0) links[idx - 1].focus();
+            else if (catIdx !== -1) cats[catIdx].focus();
+            return;
+          }
+          if (e.key !== 'Tab') return;
           if (!e.shiftKey && idx === links.length - 1 && cats[catIdx + 1]) {
             e.preventDefault();
             cats[catIdx + 1].focus();
@@ -497,25 +611,29 @@
     // podían dar 3 puntos) con una etiqueta fija en español ("Ir a la
     // subcategoría 1") que se leía igual en la versión en inglés. Ahora hay
     // un punto por ítem, con el nombre del ítem y traducido con Drupal.t().
+    //
+    // Revisión 2026-12: con JAWS, el punto anunciaba el nombre de la
+    // subcategoría y al pulsar Enter no abría su página (solo desplazaba el
+    // carrusel). Los puntos son una ayuda visual para el mouse: cada tarjeta
+    // ya es un enlace en el orden de tabulación (al enfocarla, el carrusel se
+    // desplaza hasta ella y el punto se actualiza), así que se sacan del
+    // orden de tabulación y del árbol de accesibilidad. Con teclado y lector
+    // se llega directo a los enlaces, donde Enter sí abre la página.
     var buildDots = function () {
       if (!dotsWrap || dots.length) return;
       dotsWrap.textContent = '';
+      dotsWrap.setAttribute('aria-hidden', 'true');
+      dotsWrap.removeAttribute('role');
+      dotsWrap.removeAttribute('aria-label');
       items.forEach(function (item, i) {
         var dot = document.createElement('button');
         dot.type = 'button';
+        dot.tabIndex = -1;
         var args = { '@n': i + 1, '@total': items.length, '@nombre': itemName(item) };
         dot.setAttribute('aria-label', opts.dotLabel ? opts.dotLabel(args) : Drupal.t('Elemento @n de @total: @nombre', args));
-        dot.addEventListener('click', function (e) {
+        dot.addEventListener('click', function () {
           picked = i;
           scrollToItem(i);
-          // Activado con teclado (Enter/Espacio dan detail === 0): llevar el
-          // foco al enlace del ítem, así el lector lo anuncia y Enter lo abre.
-          // Se difiere: si el foco cambia dentro del mismo evento de teclado,
-          // el navegador entrega ese Enter al enlace y lo abre.
-          if (e.detail === 0) {
-            var link = item.querySelector('a[href]');
-            if (link) setTimeout(function () { link.focus({ preventScroll: true }); }, 0);
-          }
         });
         dotsWrap.appendChild(dot);
         dots.push(dot);

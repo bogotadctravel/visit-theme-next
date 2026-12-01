@@ -89,6 +89,14 @@ siguen igual). Pendiente de confirmación por re-evaluación de SANDI.
 | 12 | Error de fecha no anunciado | El globo nativo de `<input type="date">` no lo leen los lectores. | `novalidate` + mensaje propio con `role="alert"`, `aria-invalid` y foco en el campo (agenda de ambos temas). |
 | 14 | Lectura duplicada en "Diseña tu viaje" | La tarjeta era `role="button"` con otro botón dentro (control anidado). | Botón real "ver en el mapa" y "Agregar … a mi viaje" como hermano. |
 
+### Revisión de SANDI (videos del 25-nov, recibidos el 1-dic)
+
+| # | Observación | Causa real | Arreglo |
+|---|---|---|---|
+| 1 | Menú: JAWS dice "para activar pulse Enter" pero Enter abre la página de la categoría, no sus subcategorías; no hay navegación con flechas | Las categorías eran enlaces con `aria-expanded`. En modo exploración JAWS no envía la tecla Enter sino un clic simulado, y en escritorio ese clic seguía el enlace. | Disparadores con `role="button"` e instrucción `aria-describedby` ("Pulse Enter o flecha derecha para ver sus subcategorías…"). Solo un clic real con el mouse navega a la categoría; Enter, Espacio, flecha derecha o el clic del lector abren el panel y llevan el foco a "Ver toda la categoría …". Flechas: abajo abre el submenú; arriba/abajo cambian de categoría o de enlace; izquierda/derecha recorren el panel y el menú principal; Inicio/Fin; Escape cierra y devuelve el foco. De paso: en Android el toque abría y cerraba el panel a la vez. |
+| 3 y 11 | En `/en` el lector lee en inglés el alt en español del banner | `field_imagen_campana` no era traducible. | `scripts/a11y_hero_alt_en.php`: campo traducible solo en alt/título (la imagen se sincroniza) y alt en inglés de las 5 imágenes. La plantilla marca `lang="es"` solo si una traducción conserva el alt sin traducir. Los editores deben escribir el alt en inglés al cambiar imágenes. |
+| 8 | Carrusel de subcategorías: el punto anuncia la subcategoría pero Enter no abre la página | El punto solo desplaza el carrusel. | Los puntos quedan como ayuda visual para el mouse (`aria-hidden`, fuera del orden de tabulación). Con teclado y lector se llega directo a cada tarjeta-enlace (el carrusel se desplaza al enfocarla) y Enter la abre. Aplica a todos los carruseles con puntos (home y categorías). |
+
 ## Los 22 criterios del diagnóstico
 
 | Criterio | Estado | Detalle |
@@ -128,6 +136,7 @@ drush locale:import en themes/custom/visit-theme-next/translations/en.po --type=
 drush locale:import en themes/custom/visit-conecta-theme-2.0/translations/en.po --type=customized --override=all
 drush php:script themes/custom/visit-theme-next/scripts/a11y_media_fields.php   # crea los 2 campos en experiencias
 drush php:script themes/custom/visit-theme-next/scripts/a11y_media_content.php  # carga descripciones, subtítulos y alt
+drush php:script themes/custom/visit-theme-next/scripts/a11y_hero_alt_en.php    # alt del banner del home en inglés (dic-2026)
 drush cr
 ```
 

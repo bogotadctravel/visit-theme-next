@@ -66,6 +66,9 @@
     <div class="masthead__bar2-inner">
 
       <nav class="mainnav" id="mainnav" aria-label="{{ 'Navegación principal'|t }}">
+        {#- Hallazgo 1 SANDI (revisión 2026-12): JAWS anunciaba "para activar pulse Enter" y el Enter abría el enlace en vez del submenú. Estas instrucciones describen lo que de verdad hace el teclado (ver initHeader en overrides.js). -#}
+        <span id="vn-menu-hint-toggle" hidden>{{ 'Pulse Enter para desplegar el submenú y flecha abajo para entrar en él.'|t }}</span>
+        <span id="vn-menu-hint-cat" hidden>{{ 'Pulse Enter o flecha derecha para ver sus subcategorías. Flechas arriba y abajo para cambiar de categoría.'|t }}</span>
         <ul>
 
           {# ── Descubre Bogotá — mega menú (categorías + subcategorías) ── #}
@@ -75,7 +78,7 @@
 
           <li class="mainnav__item{% if has_tax %} dropdown mainnav__item--mega{% endif %}">
             <a class="mainnav__link{% if has_tax %} dropdown__toggle{% endif %}" href="{{ path('entity.node.canonical', {'node': 639}) }}"
-              {% if has_tax %}aria-expanded="false" aria-controls="mega-descubre"{% endif %}>
+              {% if has_tax %}role="button" aria-expanded="false" aria-controls="mega-descubre" aria-describedby="vn-menu-hint-toggle"{% endif %}>
               {{ 'ui.what_to_do'|t }}
               {% if has_tax %}
               <svg class="caret" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
@@ -96,8 +99,8 @@
                         panel de subcategorías y el clic navega; en móvil (sin
                         hover) el primer toque despliega el acordeón (ver
                         initHeader en overrides.js). -#}
-                    <a class="megamenu__cat" href="{{ conecta.cat_href(cat.name, cat.url) }}" data-cat="cat-{{ cat.tid }}" aria-expanded="false"
-                      aria-controls="mega-panel-{{ cat.tid }}">{{ cat.name }}</a>
+                    <a class="megamenu__cat" href="{{ conecta.cat_href(cat.name, cat.url) }}" data-cat="cat-{{ cat.tid }}" role="button" aria-expanded="false"
+                      aria-controls="mega-panel-{{ cat.tid }}" aria-describedby="vn-menu-hint-cat">{{ cat.name }}</a>
                   </li>
                   {% endfor %}
                 </ul>
@@ -150,7 +153,7 @@
           <li class="mainnav__item {{ item_classes }}{% if item.below %} dropdown{% endif %}">
             <a class="mainnav__link{% if item.below %} dropdown__toggle{% endif %}" href="{{ item_href }}"
               {% if 'corporativa' not in item.title|lower %}{{ h.ext_attrs(item.url) }}{% endif %}
-              {% if item.below %}aria-expanded="false" aria-controls="dd-{{ loop.index }}"{% endif %}>
+              {% if item.below %}role="button" aria-expanded="false" aria-controls="dd-{{ loop.index }}" aria-describedby="vn-menu-hint-toggle"{% endif %}>
               {{ item.title }}
               {% if item.below %}
               <svg class="caret" viewBox="0 0 10 6" aria-hidden="true" focusable="false">

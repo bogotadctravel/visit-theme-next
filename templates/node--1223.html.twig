@@ -27,17 +27,22 @@
   {# Slider del banner: field_imagen_campana (multivalor). Si no hay imágenes
      cargadas ahí, el hero se queda con una sola diapositiva — el campo de
      siempre (field_poster_video_escritorio/movil, con su fallback fijo). #}
+  {# Alt de cada imagen en el idioma de la página (revisión 2026-12 de SANDI:
+     en /en el lector leía en inglés un alt en español). field_imagen_campana
+     es traducible solo en alt/título (la imagen se sincroniza entre idiomas;
+     ver scripts/a11y_hero_alt_en.php). Si una traducción conserva el alt
+     original sin traducir, esa diapositiva se marca con el idioma real del
+     texto (WCAG 3.1.2) para que el lector no lo pronuncie como inglés. #}
+  {% set hero_src_node = node.getUntranslated() %}
+  {% set hero_src_lang = hero_src_node.langcode.value %}
   {% set hero_slides = [] %}
   {% for item in node.field_imagen_campana %}
     {% if item.entity %}
-      {% set hero_slides = hero_slides|merge([{ src: file_url(item.entity.uri.value), alt: item.alt }]) %}
+      {% set src_item = hero_src_node.field_imagen_campana[loop.index0] ?? null %}
+      {% set alt_lang = hero_src_lang != node.langcode.value and src_item and item.alt == src_item.alt ? hero_src_lang : '' %}
+      {% set hero_slides = hero_slides|merge([{ src: file_url(item.entity.uri.value), alt: item.alt, alt_lang: alt_lang }]) %}
     {% endif %}
   {% endfor %}
-  {# field_imagen_campana no es traducible: en /en el alt sigue en español, así
-     que se marca con su idioma real (WCAG 3.1.2) para que el lector de
-     pantalla no lo pronuncie como inglés. #}
-  {% set hero_alt_lang = node.getUntranslated().langcode.value %}
-  {% set hero_alt_lang_attr = hero_alt_lang != node.langcode.value ? ' lang="' ~ hero_alt_lang ~ '"' : '' %}
 
   <section class="hero" aria-label="Bogotá">
     <div class="hero__track">
@@ -47,7 +52,7 @@
             su bolita de selección anunciaban qué mostraba. initHome() toma el
             alt de cada slide para la etiqueta de su bolita. -#}
         <div class="hero__slide{% if loop.first %} is-active{% endif %}" id="hero-slide-{{ loop.index }}"
-          {% if hero_slides|length > 1 %}role="tabpanel" aria-labelledby="hero-dot-{{ loop.index }}"{% endif %}{{ hero_alt_lang_attr|raw }}{% if not loop.first %} aria-hidden="true"{% endif %}>
+          {% if hero_slides|length > 1 %}role="tabpanel" aria-labelledby="hero-dot-{{ loop.index }}"{% endif %}{% if slide.alt_lang %} lang="{{ slide.alt_lang }}"{% endif %}{% if not loop.first %} aria-hidden="true"{% endif %}>
           <img class="hero__bg" src="{{ slide.src }}" alt="{{ slide.alt }}"{% if loop.first %} fetchpriority="high"{% endif %} decoding="async">
         </div>
         {% endfor %}

@@ -908,3 +908,9 @@ msgstr "Remove all places from your trip? This can't be undone."
 
 msgid "Tu viaje quedó vacío. ¡Empieza de nuevo!"
 msgstr "Your trip is now empty. Start over!"
+
+msgid "Pulse Enter para desplegar el submenú y flecha abajo para entrar en él."
+msgstr "Press Enter to expand the submenu and Down Arrow to move into it."
+
+msgid "Pulse Enter o flecha derecha para ver sus subcategorías. Flechas arriba y abajo para cambiar de categoría."
+msgstr "Press Enter or Right Arrow to see its subcategories. Use Up and Down Arrows to change category."
