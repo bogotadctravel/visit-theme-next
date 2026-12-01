@@ -1,0 +1,284 @@
+uuid: 01c3ce3e-5aa6-463c-9250-e2e596efa575
+langcode: es
+status: true
+dependencies:
+  config:
+    - field.field.node.eventos.body
+    - field.field.node.eventos.field_categoria_de_evento
+    - field.field.node.eventos.field_contenidos_relacionados
+    - field.field.node.eventos.field_evento_distrital
+    - field.field.node.eventos.field_evento_exitoso
+    - field.field.node.eventos.field_evento_gratuito
+    - field.field.node.eventos.field_evento_mice
+    - field.field.node.eventos.field_fecha_de_finalizacion
+    - field.field.node.eventos.field_fecha_de_inicio
+    - field.field.node.eventos.field_hora_de_inicio_del_evento
+    - field.field.node.eventos.field_imagen_tarjeta
+    - field.field.node.eventos.field_incluir_disclaimer
+    - field.field.node.eventos.field_latlong
+    - field.field.node.eventos.field_link_a_boleteria
+    - field.field.node.eventos.field_link_fuente_fotografias
+    - field.field.node.eventos.field_lugar_del_evento
+    - field.field.node.eventos.field_mainimg
+    - field.field.node.eventos.field_metatags
+    - field.field.node.eventos.field_picgallery
+    - field.field.node.eventos.field_traduccion_sin_revisar
+    - field.field.node.eventos.field_turcat
+    - field.field.node.eventos.field_turdistr
+    - field.field.node.eventos.field_turpara
+    - field.field.node.eventos.field_tursubcat
+    - field.field.node.eventos.field_turzone
+    - field.field.node.eventos.field_weblink
+    - node.type.eventos
+  module:
+    - datetime
+    - image
+    - link
+    - metatag
+    - text
+    - user
+id: node.eventos.default
+targetEntityType: node
+bundle: eventos
+mode: default
+content:
+  body:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_categoria_de_evento:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 101
+    region: content
+  field_contenidos_relacionados:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 128
+    region: content
+  field_evento_distrital:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 128
+    region: content
+  field_evento_exitoso:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 131
+    region: content
+  field_evento_gratuito:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 124
+    region: content
+  field_evento_mice:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 132
+    region: content
+  field_fecha_de_finalizacion:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 116
+    region: content
+  field_fecha_de_inicio:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 115
+    region: content
+  field_hora_de_inicio_del_evento:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 130
+    region: content
+  field_imagen_tarjeta:
+    type: image
+    label: above
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 133
+    region: content
+  field_incluir_disclaimer:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 127
+    region: content
+  field_latlong:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 122
+    region: content
+  field_link_a_boleteria:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 123
+    region: content
+  field_link_fuente_fotografias:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 114
+    region: content
+  field_lugar_del_evento:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 117
+    region: content
+  field_mainimg:
+    type: image
+    label: above
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 116
+    region: content
+  field_metatags:
+    type: metatag_empty_formatter
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 129
+    region: content
+  field_picgallery:
+    type: image
+    label: above
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 126
+    region: content
+  field_turcat:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 111
+    region: content
+  field_turdistr:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 117
+    region: content
+  field_turpara:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 113
+    region: content
+  field_tursubcat:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 112
+    region: content
+  field_turzone:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 116
+    region: content
+  field_weblink:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 119
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  field_traduccion_sin_revisar: true
+  langcode: true
+

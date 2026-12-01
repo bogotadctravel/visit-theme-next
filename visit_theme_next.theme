@@ -984,7 +984,33 @@ function _visit_theme_next_eventos(int $limit, array $opts = []): array {
   $content_loader = \Drupal::service('idt_theme_support.content_loader');
   $nodes = \Drupal\node\Entity\Node::loadMultiple($nids);
   // loadMultiple respeta el orden de $nids.
-  return $content_loader->getTeasersFromEntities(array_values($nodes));
+  $teasers = $content_loader->getTeasersFromEntities(array_values($nodes));
+
+  // Imagen de tarjeta (field_imagen_tarjeta, opcional): si el evento la tiene,
+  // reemplaza a field_mainimg en las tarjetas de los listados (agenda, home,
+  // relacionados). Sin ella se conserva la imagen principal.
+  foreach ($teasers as &$teaser) {
+    $node = $nodes[$teaser['id'] ?? 0] ?? NULL;
+    if (!$node) {
+      continue;
+    }
+    if ($node->hasTranslation($langcode)) {
+      $node = $node->getTranslation($langcode);
+    }
+    if (!$node->hasField('field_imagen_tarjeta') || $node->get('field_imagen_tarjeta')->isEmpty()) {
+      continue;
+    }
+    $file = $node->get('field_imagen_tarjeta')->entity;
+    if (!$file) {
+      continue;
+    }
+    // Mismos estilos que ContentLoader::buildTeaserOutput().
+    $teaser['image'] = $content_loader->getStyledUrl($file, 'grande');
+    $teaser['image_thumb'] = $content_loader->getStyledUrl($file, 'medio');
+    $teaser['image_full'] = $content_loader->getStyledUrl($file, 'ancho');
+  }
+  unset($teaser);
+  return $teasers;
 }
 
 /**

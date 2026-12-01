@@ -1,0 +1,82 @@
+uuid: 69f9738d-6bfd-4678-a272-9212ae4d0083
+langcode: es
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.eventos.body
+    - field.field.node.eventos.field_categoria_de_evento
+    - field.field.node.eventos.field_contenidos_relacionados
+    - field.field.node.eventos.field_evento_distrital
+    - field.field.node.eventos.field_evento_exitoso
+    - field.field.node.eventos.field_evento_gratuito
+    - field.field.node.eventos.field_evento_mice
+    - field.field.node.eventos.field_fecha_de_finalizacion
+    - field.field.node.eventos.field_fecha_de_inicio
+    - field.field.node.eventos.field_hora_de_inicio_del_evento
+    - field.field.node.eventos.field_imagen_tarjeta
+    - field.field.node.eventos.field_incluir_disclaimer
+    - field.field.node.eventos.field_latlong
+    - field.field.node.eventos.field_link_a_boleteria
+    - field.field.node.eventos.field_link_fuente_fotografias
+    - field.field.node.eventos.field_lugar_del_evento
+    - field.field.node.eventos.field_mainimg
+    - field.field.node.eventos.field_metatags
+    - field.field.node.eventos.field_picgallery
+    - field.field.node.eventos.field_traduccion_sin_revisar
+    - field.field.node.eventos.field_turcat
+    - field.field.node.eventos.field_turdistr
+    - field.field.node.eventos.field_turpara
+    - field.field.node.eventos.field_tursubcat
+    - field.field.node.eventos.field_turzone
+    - field.field.node.eventos.field_weblink
+    - node.type.eventos
+  module:
+    - text
+    - user
+id: node.eventos.teaser
+targetEntityType: node
+bundle: eventos
+mode: teaser
+content:
+  body:
+    type: text_summary_or_trimmed
+    label: hidden
+    settings:
+      trim_length: 600
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  field_categoria_de_evento: true
+  field_contenidos_relacionados: true
+  field_evento_distrital: true
+  field_evento_exitoso: true
+  field_evento_gratuito: true
+  field_evento_mice: true
+  field_fecha_de_finalizacion: true
+  field_fecha_de_inicio: true
+  field_hora_de_inicio_del_evento: true
+  field_imagen_tarjeta: true
+  field_incluir_disclaimer: true
+  field_latlong: true
+  field_link_a_boleteria: true
+  field_link_fuente_fotografias: true
+  field_lugar_del_evento: true
+  field_mainimg: true
+  field_metatags: true
+  field_picgallery: true
+  field_traduccion_sin_revisar: true
+  field_turcat: true
+  field_turdistr: true
+  field_turpara: true
+  field_tursubcat: true
+  field_turzone: true
+  field_weblink: true
+  langcode: true
+
