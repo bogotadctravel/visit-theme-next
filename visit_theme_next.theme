@@ -588,6 +588,7 @@ function visit_theme_next_preprocess_node(array &$variables) {
     'establecimientos' => ['field_mainimg', 'field_cover'],
     'atractivos' => ['field_cover', 'field_mainimg'],
     'experiencias' => ['field_banner', 'field_cover', 'field_mainimg'],
+    'ofertas_stop_over' => ['field_mainimg'],
   ];
   if (isset($hero_field_priority[$node->bundle()])) {
     $variables['hero_bg'] = _visit_theme_next_hero_bg($node, $hero_field_priority[$node->bundle()]);
@@ -638,6 +639,33 @@ function visit_theme_next_preprocess_node(array &$variables) {
     [$var, $type, $aliada] = $listados[(int) $node->id()];
     $variables[$var] = _visit_theme_next_listado($type, $aliada);
     $variables['#cache']['tags'][] = 'node_list:' . $type;
+  }
+
+  // Ofertas y beneficios (835): las ofertas Stop Over van en el mismo listado.
+  if ((int) $node->id() === 835) {
+    $variables['experiencias'] = array_merge($variables['experiencias'], _visit_theme_next_listado('ofertas_stop_over'));
+    $variables['#cache']['tags'][] = 'node_list:ofertas_stop_over';
+  }
+
+  // Ficha de oferta Stop Over: campos de texto libre que el Twig necesita ya
+  // interpretados (coordenadas "lat, long" y WhatsApp como enlace o número).
+  if ($node->bundle() === 'ofertas_stop_over') {
+    if (preg_match('/(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)/', (string) $node->get('field_georeferenciacion')->value, $m)) {
+      // En Bogotá la latitud es positiva y la longitud negativa.
+      $variables['vn_lat'] = max((float) $m[1], (float) $m[2]);
+      $variables['vn_lng'] = min((float) $m[1], (float) $m[2]);
+    }
+    $whatsapp = trim((string) $node->get('field_link_whatsapp')->value);
+    if (preg_match('#^https?://#i', $whatsapp)) {
+      $variables['vn_whatsapp'] = $whatsapp;
+    }
+    elseif (preg_match('#^(wa\.me|api\.whatsapp\.com|(www\.)?whatsapp\.com)/#i', $whatsapp)) {
+      $variables['vn_whatsapp'] = 'https://' . $whatsapp;
+    }
+    elseif ($digits = preg_replace('/\D/', '', $whatsapp)) {
+      // Celular colombiano sin indicativo.
+      $variables['vn_whatsapp'] = 'https://wa.me/' . (strlen($digits) === 10 ? '57' : '') . $digits;
+    }
   }
 
   // Información al viajero (nodo 1234): acordeón de info_util agrupado por

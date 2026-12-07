@@ -914,3 +914,12 @@ msgstr "Press Enter to expand the submenu and Down Arrow to move into it."
 
 msgid "Pulse Enter o flecha derecha para ver sus subcategorías. Flechas arriba y abajo para cambiar de categoría."
 msgstr "Press Enter or Right Arrow to see its subcategories. Use Up and Down Arrows to change category."
+
+msgid "Beneficio Stop Over"
+msgstr "Stopover benefit"
+
+msgid "Código de descuento"
+msgstr "Discount code"
+
+msgid "Reservar por WhatsApp"
+msgstr "Book via WhatsApp"

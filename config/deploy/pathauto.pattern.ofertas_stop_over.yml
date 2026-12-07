@@ -1,0 +1,33 @@
+uuid: 3b1f6c52-7d0e-4a7b-9c1d-5e8a2f4b6d10
+langcode: es
+status: true
+dependencies:
+  module:
+    - language
+    - node
+id: ofertas_stop_over
+label: 'Ofertas Stop Over'
+type: 'canonical_entities:node'
+pattern: '/ofertas/[node:title]'
+selection_criteria:
+  8c2a4e1f-3b5d-4f60-a7c9-1d2e3f4a5b61:
+    id: 'entity_bundle:node'
+    negate: false
+    uuid: 8c2a4e1f-3b5d-4f60-a7c9-1d2e3f4a5b61
+    context_mapping:
+      node: node
+    bundles:
+      ofertas_stop_over: ofertas_stop_over
+  9d3b5f20-4c6e-4071-b8da-2e3f4a5b6c72:
+    id: language
+    negate: false
+    uuid: 9d3b5f20-4c6e-4071-b8da-2e3f4a5b6c72
+    context_mapping:
+      language: 'node:langcode:language'
+    langcodes:
+      es: es
+selection_logic: and
+weight: -10
+relationships:
+  'node:langcode:language':
+    label: Idioma

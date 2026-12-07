@@ -1,0 +1,219 @@
+{#
+  Ficha de oferta Stop Over — misma estructura que la ficha de las demás ofertas
+  (node--experiencias--full.html.twig), con los campos de ofertas_stop_over.
+  Datos: hero_bg, vn_gallery_images, vn_lat/vn_lng, vn_whatsapp
+  (visit_theme_next_preprocess_node) y body_sin_estilos (visit_theme).
+#}
+{% set lat = vn_lat|default(null) %}
+{% set lng = vn_lng|default(null) %}
+{% set empresa = node.field_nombre_de_la_empresa.0.value ?: node.field_nombre_establecimiento.0.value %}
+
+<div class="vn-place">
+
+  {# ================= HERO ================= #}
+  <section class="cat-hero cat-hero--tall cat-hero--light" aria-label="{{ node.getTitle() }}">
+    {% if hero_bg %}<img class="cat-hero__bg" src="{{ hero_bg }}" alt="" aria-hidden="true">{% endif %}
+    <div class="cat-hero__topright">
+      <img class="hero-logo-mark" src="/{{ subtheme_path ?: directory }}/images/logo-bogota-original.svg" alt="Bogotá">
+      <nav class="breadcrumb" aria-label="{{ 'Ruta de navegación'|t }}">
+        <ol>
+          <li><a href="{{ path('<front>') }}">{{ 'Inicio'|t }}</a></li>
+          <li><a href="{{ path('entity.node.canonical', {'node': 835}) }}">{{ 'Ofertas'|t }}</a></li>
+          <li aria-current="page">{{ node.getTitle() }}</li>
+        </ol>
+      </nav>
+    </div>
+    <div class="cat-hero__banner">
+      {% if empresa %}
+      <p class="place-hero__kicker">{{ 'Ofrecido por'|t }} {{ empresa }}</p>
+      {% endif %}
+      <h1 class="cat-hero__title">{{ node.getTitle() }}</h1>
+    </div>
+  </section>
+
+  {# ================= CONTENIDO + SIDEBAR ================= #}
+  <section class="place-body">
+    <div class="place-body__wrap">
+
+      <article class="place-content">
+        {% if node.field_short_desc.0.value %}
+        <div class="place-content__lead">{{ node.field_short_desc.processed }}</div>
+        {% endif %}
+
+        {% if body_sin_estilos or node.body.0.value %}
+        {#- h2 oculto: el cuerpo editorial suele empezar en h3 justo después del h1 (WCAG 1.3.1). -#}
+        <h2 class="sr-only">{{ 'Descripción'|t }}</h2>
+        <div class="place-content__body cat-intro__body--collapsible" id="catIntroBody">
+          {% if body_sin_estilos %}{{ body_sin_estilos }}{% else %}{{ node.body.0.value|raw }}{% endif %}
+        </div>
+        <button class="cat-intro__toggle hasAnalytics" data-event="leer_mas_experiencia" type="button" id="catIntroToggle" aria-expanded="false" aria-controls="catIntroBody">
+          <span class="cat-intro__toggle-label">{{ 'Leer más'|t }}</span>
+          <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        {% endif %}
+
+        {% if node.field_benef_stopover.0.value %}
+        <div class="place-block">
+          <h2 class="place-block__title">{{ 'Beneficio Stop Over'|t }}</h2>
+          <div class="place-content__body"><p>{{ node.field_benef_stopover.0.value|nl2br }}</p></div>
+        </div>
+        {% endif %}
+
+        {% if node.field_terminos_y_condiciones.0.value %}
+        <div class="place-block">
+          <h2 class="place-block__title">{{ 'Términos y condiciones'|t }}</h2>
+          <div class="place-content__body">{{ node.field_terminos_y_condiciones.processed }}</div>
+        </div>
+        {% endif %}
+
+        {# Galería y mapa viven aquí (no como secciones aparte a ancho completo)
+           para que el sidebar sticky tenga contenido al lado y no quede un
+           hueco en blanco cuando el cuerpo de texto es corto. #}
+        {% if node.field_picgallery|length > 0 %}
+        <div class="place-block">
+          <h2 class="place-block__title">{{ 'Galería'|t }}</h2>
+          <ul class="place-gallery">
+            {% for item in vn_gallery_images|default([])|slice(0, 8) %}
+            <li>
+              <button class="place-gallery__item" type="button" data-gallery-src="{{ item.full }}"{% if item.title %} data-gallery-caption="{{ item.title }}"{% endif %} aria-label="{{ 'Ver foto'|t }}">
+                <img src="{{ item.thumb }}" alt="{{ item.alt }}" loading="lazy" decoding="async">
+              </button>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if lat and lng %}
+        <div class="place-block">
+          <h2 class="place-block__title">{{ 'Punto de encuentro'|t }}</h2>
+          <div class="place-map place-map--embed">
+            <iframe title="{{ 'Mapa'|t }}: {{ node.getTitle() }}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+              data-src="https://lab.visitbogota.co/iframeMap/?lat={{ lat }}&lon={{ lng }}"></iframe>
+            <a class="place-map__transmi" href="https://lab.visitbogota.co/transmilenio/?latdestino={{ lat }}&longdestino={{ lng }}&title={{ node.getTitle()|url_encode }}" target="_blank" rel="noopener noreferrer">
+              <img src="/{{ subtheme_path ?: directory }}/images/transmilenio-logo.png" alt="" aria-hidden="true">
+              <span>{{ 'Cómo llegar en transporte público'|t }}</span>
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </article>
+
+      <aside class="place-sidebar">
+        <div class="place-sidebar__card">
+
+          {% if node.field_percdesc.0.value %}
+          <span class="place-sidebar__badge">{{ node.field_percdesc.0.value }}% {{ 'de descuento'|t }}</span>
+          {% endif %}
+
+          {% if node.field_disc_code.0.value %}
+          <div class="place-sidebar__row">
+            <span class="place-sidebar__label">{{ 'Código de descuento'|t }}</span>
+            <span class="place-sidebar__value">{{ node.field_disc_code.0.value }}</span>
+          </div>
+          {% endif %}
+
+          {% if node.field_direccion.0.value %}
+          <div class="place-sidebar__row place-sidebar__row--address">
+            <span class="place-sidebar__value">{{ node.field_direccion.0.value }}</span>
+          </div>
+          {% endif %}
+
+          {% if node.field_min_pers.0.value or node.field_max_pers.0.value %}
+          <div class="place-sidebar__row">
+            <span class="place-sidebar__label">{{ 'Capacidad'|t }}</span>
+            <span class="place-sidebar__value">
+              {%- if node.field_min_pers.0.value %}{{ 'Mín.'|t }} {{ node.field_min_pers.0.value }}{% endif -%}
+              {%- if node.field_max_pers.0.value %} – {{ 'Máx.'|t }} {{ node.field_max_pers.0.value }}{% endif -%}
+            </span>
+          </div>
+          {% endif %}
+
+          {% if node.field_duracion.0.value %}
+          <div class="place-sidebar__row">
+            <span class="place-sidebar__label">{{ 'ui.suggested_duration'|t }}</span>
+            <span class="place-sidebar__value">{{ node.field_duracion.0.value }}</span>
+          </div>
+          {% endif %}
+
+          {% if node.field_telefono.0.value %}
+          <div class="place-sidebar__row">
+            <span class="place-sidebar__label">{{ 'ui.direct_contact'|t }}</span>
+            <a class="place-sidebar__link" href="tel:{{ node.field_telefono.0.value }}">{{ node.field_telefono.0.value }}</a>
+          </div>
+          {% endif %}
+
+          {% if node.field_turzone|length > 0 or node.field_localidad_relacionada|length > 0 %}
+          <div class="place-sidebar__row">
+            <span class="place-sidebar__label">{{ 'ui.zones'|t }}</span>
+            <span class="place-sidebar__tags">
+              {% for item in node.field_turzone %}{% if item.entity %}<span class="place-tag">{{ item.entity.name.value }}</span>{% endif %}{% endfor %}
+              {% for item in node.field_localidad_relacionada %}{% if item.entity %}<span class="place-tag">{{ item.entity.name.value }}</span>{% endif %}{% endfor %}
+            </span>
+          </div>
+          {% endif %}
+
+          {% if vn_whatsapp %}
+          {#- El campo también trae enlaces de reserva que no son de WhatsApp. -#}
+          <a class="btn btn--primary place-sidebar__btn hasAnalytics" data-event="reserva_visit" href="{{ vn_whatsapp }}" target="_blank" rel="noopener noreferrer">{{ ('wa.me/' in vn_whatsapp or 'wa.link/' in vn_whatsapp or 'whatsapp.com/' in vn_whatsapp) ? 'Reservar por WhatsApp'|t : 'Reservar experiencia'|t }}</a>
+          {% endif %}
+
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  {# ================= RELACIONADOS ================= #}
+  {% if contenidos_relacionados is not empty or referenciado_por is not empty %}
+  {% set relacionados = (contenidos_relacionados ?: [])|merge(referenciado_por ?: []) %}
+  <section class="cat-related">
+    <div class="cat-related__head"><h2 class="cat-related__title">{{ 'ui.related_content'|t }}</h2></div>
+    <div class="cat-related__group">
+      <ul class="cat-related__grid cat-related__grid--atractivos">
+        {% for item in relacionados|slice(0, 4) %}
+        <li>
+          <a class="card-imperdible" href="{{ item.url }}">
+            <span class="card-imperdible__media"><img class="card-imperdible__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async"></span>
+            <span class="card-imperdible__title">{{ item.title }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+
+<div class="vn-modal" id="galleryModal" hidden>
+  <div class="vn-modal__backdrop" data-modal-close></div>
+  <div class="vn-modal__dialog vn-modal__dialog--image" role="dialog" aria-modal="true" aria-label="{{ 'Foto de la galería'|t }}">
+    <button class="vn-modal__close" type="button" data-modal-close aria-label="{{ 'ui.close'|t }}"><span aria-hidden="true">&times;</span></button>
+    <img class="vn-modal__image" id="galleryModalImg" src="" alt="">
+    <p class="vn-modal__caption" id="galleryModalCaption" hidden></p>
+  </div>
+</div>
+
+{# Datos estructurados (schema.org) — portado de visit_theme. #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  "name": {{ node.getTitle()|json_encode|raw }},
+  "description": {{ node.body.0.value|default('')|striptags|trim|json_encode|raw }}{% if hero_bg %},
+  "image": [{{ hero_bg|json_encode|raw }}]{% endif %}{% if node.field_direccion.0.value is not empty %},
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": {{ node.field_direccion.0.value|default('')|json_encode|raw }},
+    "addressLocality": "Bogotá",
+    "addressRegion": "Cundinamarca",
+    "addressCountry": "CO"
+  }{% endif %}{% if lat is not empty and lng is not empty %},
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": {{ lat|json_encode|raw }},
+    "longitude": {{ lng|json_encode|raw }}
+  }{% endif %}
+}
+</script>
