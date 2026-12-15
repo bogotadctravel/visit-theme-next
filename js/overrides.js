@@ -972,12 +972,43 @@
     initCollapsible(place);
     initGalleryModal();
     initPlaceMap();
+    initBranches();
   }
 
   // Mapa embebido (ArcGIS, lab.visitbogota.co/iframeMap): pesa varios MB en
   // JS/WASM, así que se difiere con IntersectionObserver en vez de cargarlo
   // en el render inicial (el `loading="lazy"` nativo no basta porque el
   // bloque suele quedar cerca del viewport inicial).
+  // Sedes de un establecimiento: cada botón lleva el mapa y el enlace de
+  // transporte público a las coordenadas de su sede.
+  function initBranches() {
+    var btns = [].slice.call(document.querySelectorAll('.place-branch__btn'));
+    var map = document.querySelector('.place-map--embed');
+    var iframe = map && map.querySelector('iframe');
+    if (!btns.length || !iframe) return;
+    var transmi = map.querySelector('.place-map__transmi');
+
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var src = new URL(iframe.dataset.src);
+        src.searchParams.set('lat', btn.dataset.lat);
+        src.searchParams.set('lon', btn.dataset.lng);
+        iframe.dataset.src = src.href;
+        iframe.dataset.loaded = '1';
+        iframe.src = src.href;
+        if (transmi) {
+          var to = new URL(transmi.href);
+          to.searchParams.set('latdestino', btn.dataset.lat);
+          to.searchParams.set('longdestino', btn.dataset.lng);
+          transmi.href = to.href;
+        }
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        map.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      });
+    });
+  }
+
   function initPlaceMap() {
     var frames = [].slice.call(document.querySelectorAll('.place-map--embed iframe[data-src]'));
     if (!frames.length) return;

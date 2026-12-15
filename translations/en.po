@@ -923,3 +923,15 @@ msgstr "Discount code"
 
 msgid "Reservar por WhatsApp"
 msgstr "Book via WhatsApp"
+
+msgid "Nuestras sedes"
+msgstr "Our locations"
+
+msgid "Sede principal"
+msgstr "Main location"
+
+msgid "Sede"
+msgstr "Location"
+
+msgid "@n sedes en la ciudad"
+msgstr "@n locations in the city"

@@ -647,6 +647,11 @@ function visit_theme_next_preprocess_node(array &$variables) {
     $variables['#cache']['tags'][] = 'node_list:ofertas_stop_over';
   }
 
+  // Sedes del establecimiento: la principal más las de field_sedes.
+  if ($node->bundle() === 'establecimientos') {
+    $variables['vn_sedes'] = _visit_theme_next_sedes($node);
+  }
+
   // Ficha de oferta Stop Over: campos de texto libre que el Twig necesita ya
   // interpretados (coordenadas "lat, long" y WhatsApp como enlace o número).
   if ($node->bundle() === 'ofertas_stop_over') {
@@ -1039,6 +1044,48 @@ function _visit_theme_next_eventos(int $limit, array $opts = []): array {
   }
   unset($teaser);
   return $teasers;
+}
+
+/**
+ * Sedes de un establecimiento: la principal y las de field_sedes (Paragraphs).
+ *
+ * La principal sigue en field_direccion / field_latlong porque esos campos los
+ * comparten otros tipos de contenido y los lee la app.
+ *
+ * @return array
+ *   Lista de [nombre, direccion, lat, lng]; lat/lng son NULL si faltan.
+ */
+function _visit_theme_next_sedes(\Drupal\node\NodeInterface $node): array {
+  $sedes = [];
+  $direccion = trim((string) $node->get('field_direccion')->value);
+  if ($direccion !== '') {
+    $coords = array_map('floatval', array_column($node->get('field_latlong')->getValue(), 'value'));
+    $tiene = count($coords) === 2 && $coords[0] && $coords[1];
+    $sedes[] = [
+      'nombre' => '',
+      'direccion' => $direccion,
+      // En Bogotá la latitud es positiva y la longitud negativa.
+      'lat' => $tiene ? max($coords) : NULL,
+      'lng' => $tiene ? min($coords) : NULL,
+    ];
+  }
+  if ($node->hasField('field_sedes')) {
+    foreach ($node->get('field_sedes')->referencedEntities() as $sede) {
+      $direccion = trim((string) $sede->get('field_sede_direccion')->value);
+      if ($direccion === '') {
+        continue;
+      }
+      $lat = (float) $sede->get('field_sede_latitud')->value;
+      $lng = (float) $sede->get('field_sede_longitud')->value;
+      $sedes[] = [
+        'nombre' => trim((string) $sede->get('field_sede_nombre')->value),
+        'direccion' => $direccion,
+        'lat' => $lat && $lng ? $lat : NULL,
+        'lng' => $lat && $lng ? $lng : NULL,
+      ];
+    }
+  }
+  return $sedes;
 }
 
 /**

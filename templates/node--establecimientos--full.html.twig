@@ -8,6 +8,13 @@
 {% set cat = vn_crumb_cat %}
 {% set lat = node.field_latlong.0.value %}
 {% set lng = node.field_latlong.1.value %}
+{# Varias sedes (field_sedes): el mapa arranca en la primera con coordenadas. #}
+{% set varias_sedes = vn_sedes|default([])|length > 1 %}
+{% set sedes_mapa = varias_sedes ? vn_sedes|filter(s => s.lat and s.lng) : [] %}
+{% if sedes_mapa is not empty %}
+  {% set lat = (sedes_mapa|first).lat %}
+  {% set lng = (sedes_mapa|first).lng %}
+{% endif %}
 
 <div class="vn-place vn-place--eat">
 
@@ -82,6 +89,27 @@
         </div>
         {% endif %}
 
+        {% if varias_sedes %}
+        <div class="place-block" id="sedes">
+          <h2 class="place-block__title">{{ 'Nuestras sedes'|t }}</h2>
+          <ul class="place-branches">
+            {% set activa = false %}
+            {% for sede in vn_sedes %}
+            <li class="place-branch">
+              <div class="place-branch__info">
+                <h3 class="place-branch__name">{{ sede.nombre ?: (loop.first ? 'Sede principal'|t : 'Sede'|t ~ ' ' ~ loop.index) }}</h3>
+                <p class="place-branch__address">{{ sede.direccion }}</p>
+              </div>
+              {% if sede.lat and sede.lng %}
+              <button class="place-branch__btn" type="button" data-lat="{{ sede.lat }}" data-lng="{{ sede.lng }}" aria-pressed="{{ activa ? 'false' : 'true' }}">{{ 'Ver en el mapa'|t }}<span class="sr-only">: {{ sede.nombre ?: sede.direccion }}</span></button>
+              {% set activa = true %}
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
         {% if lat and lng %}
         <div class="place-block">
           <h2 class="place-block__title">{{ 'ui.where_will_you_be'|t }}</h2>
@@ -109,7 +137,11 @@
             class: 'place-sidebar__btn',
           } only %}
 
-          {% if node.field_direccion.0.value %}
+          {% if varias_sedes %}
+          <div class="place-sidebar__row place-sidebar__row--address">
+            <a class="place-sidebar__value" href="#sedes">{{ '@n sedes en la ciudad'|t({'@n': vn_sedes|length}) }}</a>
+          </div>
+          {% elseif node.field_direccion.0.value %}
           <div class="place-sidebar__row place-sidebar__row--address">
             <span class="place-sidebar__value">{{ node.field_direccion.0.value }}</span>
           </div>
