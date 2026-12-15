@@ -26,8 +26,8 @@
       </nav>
     </div>
     <div class="cat-hero__banner">
-      {% if node.field_company.entity %}
-      <p class="place-hero__kicker">{{ 'Ofrecido por'|t }} {{ node.field_company.entity.title.value }}</p>
+      {% if node.field_company.0.entity %}
+      <p class="place-hero__kicker">{{ 'Ofrecido por'|t }} {{ node.field_company.0.entity.title.value }}</p>
       {% endif %}
       <h1 class="cat-hero__title">{{ node.getTitle() }}</h1>
     </div>
@@ -61,14 +61,16 @@
         </div>
         {% endif %}
 
-        {% if node.field_video.entity %}
+        {# `.0.entity` y no `.entity`: con el campo vacío, Twig resuelve `.entity`
+           como getEntity() (el propio nodo) y la condición siempre se cumplía. #}
+        {% if node.field_video.0.entity %}
         {#- WCAG 1.2.1–1.2.3: subtítulos (.vtt) y transcripción, si el
             contenido los trae (campos de scripts/a11y_media_fields.php). -#}
-        {% set video_subs = node.field_subtitulos.entity %}
+        {% set video_subs = node.field_subtitulos.0.entity %}
         {% set video_transcript = node.field_transcripcion.value ? node.field_transcripcion.processed : '' %}
         <div class="place-block">
           <h2 class="place-block__title">{{ 'Video'|t }}</h2>
-          <div class="place-video"><video controls preload="none" poster="{{ hero_bg }}" src="{{ file_url(node.field_video.entity.fileuri) }}">
+          <div class="place-video"><video controls preload="none" poster="{{ hero_bg }}" src="{{ file_url(node.field_video.0.entity.fileuri) }}">
             {%- if video_subs %}<track kind="captions" src="{{ file_url(video_subs.fileuri) }}" srclang="{{ node.langcode.value }}" label="{{ 'Subtítulos'|t }}" default>{% endif -%}
           </video></div>
           {% if video_transcript %}
@@ -184,8 +186,8 @@
           {% if node.field_linkreservas.0.url %}
           <a class="btn btn--primary place-sidebar__btn hasAnalytics" data-event="reserva_visit" href="{{ node.field_linkreservas.0.url }}" target="_blank" rel="noopener noreferrer">{{ 'Reservar experiencia'|t }}</a>
           {% endif %}
-          {% if node.field_company.entity.field_profilelink.0.url %}
-          <a class="btn place-sidebar__btn place-sidebar__btn--secondary" href="{{ node.field_company.entity.field_profilelink.0.url }}" target="_blank" rel="noopener noreferrer">{{ 'Ver operador'|t }}</a>
+          {% if node.field_company.0.entity.field_profilelink.0.url %}
+          <a class="btn place-sidebar__btn place-sidebar__btn--secondary" href="{{ node.field_company.0.entity.field_profilelink.0.url }}" target="_blank" rel="noopener noreferrer">{{ 'Ver operador'|t }}</a>
           {% endif %}
 
         </div>
