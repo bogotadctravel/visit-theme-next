@@ -65,10 +65,10 @@
         {% if hoteles is not empty %}
         <ul class="archive__grid" id="cardsList">
           {% for item in hoteles|shuffle %}
-          {% set precios = item.field_rango_de_precios_del_hotel|map(t => t.tid)|join(',') %}
-          {% set servicios = item.field_servicios_del_hotel|map(t => t.tid)|join(',') %}
-          {% set tipo = item.field_tipo_de_alojamiento|map(t => t.tid)|join(',') %}
-          {% set zonas = item.field_turzone|map(t => t.tid)|join(',') %}
+          {% set precios = (item.field_rango_de_precios_del_hotel|default([]))|map(t => t.tid)|join(',') %}
+          {% set servicios = (item.field_servicios_del_hotel|default([]))|map(t => t.tid)|join(',') %}
+          {% set tipo = (item.field_tipo_de_alojamiento|default([]))|map(t => t.tid)|join(',') %}
+          {% set zonas = (item.field_turzone|default([]))|map(t => t.tid)|join(',') %}
           <li class="card" data-precios="{{ precios }}" data-servicios="{{ servicios }}" data-tipo="{{ tipo }}" data-zona="{{ zonas }}">
             <a href="{{ item.url }}">
               <span class="image"><img src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async"></span>
