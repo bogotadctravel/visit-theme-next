@@ -935,3 +935,21 @@ msgstr "Location"
 
 msgid "@n sedes en la ciudad"
 msgstr "@n locations in the city"
+
+msgid "Todo"
+msgstr "All"
+
+msgid "Rutas"
+msgstr "Routes"
+
+msgid "Qué ver y hacer"
+msgstr "What to see and do"
+
+msgid "Filtrar por tipo"
+msgstr "Filter by type"
+
+msgid "Dónde comer en esta zona"
+msgstr "Where to eat in this area"
+
+msgid "Restaurantes en el mapa"
+msgstr "Restaurants on the map"

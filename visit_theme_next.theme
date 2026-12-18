@@ -264,7 +264,7 @@ function visit_theme_next_preprocess_taxonomy_term(array &$variables) {
   $variables['establecimientos'] = _visit_theme_next_category_teasers('establecimientos', $tid, 12);
   $variables['article']         = _visit_theme_next_category_teasers('article', $tid, 8);
   if ($term->bundle() === 'categorias_2026') {
-    // "Rutas relacionadas" (sidebar de la categoría): orden personalizado si el
+    // Rutas de la cuadrícula de la categoría: orden personalizado si el
     // editor curó rutas en field_rutas_destacadas (referencia a nodos `rutas`,
     // respeta el orden en que se arrastraron en el widget — mismo patrón que
     // field_atractivo_asociado en itinerarios, más abajo). Sin ese campo (o
@@ -275,8 +275,13 @@ function visit_theme_next_preprocess_taxonomy_term(array &$variables) {
       );
     }
     else {
-      $variables['rutas'] = $content_loader->getNodesTeaserByCategory('rutas', $tid, 6);
+      $variables['rutas'] = _visit_theme_next_category_teasers('rutas', $tid, 12);
     }
+    $variables['vn_mezcla'] = _visit_theme_next_mezcla([
+      'atractivos' => $variables['atractivos'],
+      'rutas' => array_slice($variables['rutas'], 0, 12),
+      'establecimientos' => $variables['establecimientos'],
+    ]);
   }
   // Franja "Descargables": categoría → field_turcat, subcategoría → field_tursubcat.
   $variables['descargables'] = _visit_theme_next_descargables(
@@ -327,15 +332,19 @@ function _visit_theme_next_category_teasers(string $type, int $tid, int $limit):
   $query->condition($query->orConditionGroup()
     ->condition('field_turcat.target_id', $tid)
     ->condition('field_tursubcat.target_id', $tid));
-  $nids = $query->execute();
-  if (!$nids) {
-    return [];
-  }
+  return _visit_theme_next_teasers(\Drupal\node\Entity\Node::loadMultiple($query->execute()));
+}
 
+/**
+ * Tarjetas livianas (id, title, url, image, image_full) de una lista de nodos,
+ * en el idioma actual y en el orden recibido.
+ */
+function _visit_theme_next_teasers(array $nodes): array {
+  $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
   /** @var \Drupal\idt_theme_support\Service\ContentLoader $content_loader */
   $content_loader = \Drupal::service('idt_theme_support.content_loader');
   $teasers = [];
-  foreach (\Drupal\node\Entity\Node::loadMultiple($nids) as $node) {
+  foreach ($nodes as $node) {
     if ($node->hasTranslation($langcode)) {
       $node = $node->getTranslation($langcode);
     }
@@ -353,6 +362,74 @@ function _visit_theme_next_category_teasers(string $type, int $tid, int $limit):
       'image_full' => $content_loader->getStyledUrl($file, 'ancho'),
     ];
   }
+  return $teasers;
+}
+
+/**
+ * Mezcla alternada de varias listas de tarjetas (una de cada tipo por vuelta),
+ * para la cuadrícula única de la categoría. Cada tipo conserva su orden y cada
+ * tarjeta lleva su tipo en la clave `tipo`, que usan los botones de filtro.
+ */
+function _visit_theme_next_mezcla(array $listas): array {
+  $mezcla = [];
+  $vueltas = max(array_map('count', $listas) ?: [0]);
+  for ($i = 0; $i < $vueltas; $i++) {
+    foreach ($listas as $tipo => $items) {
+      if (isset($items[$i])) {
+        $mezcla[] = ['tipo' => $tipo] + $items[$i];
+      }
+    }
+  }
+  return $mezcla;
+}
+
+/**
+ * Restaurantes de una zona gastronómica.
+ *
+ * Las zonas son nodos `atractivos` (Usaquén, Zona G…): el término de
+ * `zonas_gastronomicas` apunta a su nodo con field_contenido_zona_relacionada y
+ * los establecimientos apuntan al término con field_zonagast.
+ *
+ * @return array|null
+ *   NULL si el atractivo no es una zona; si lo es, las tarjetas de todos sus
+ *   restaurantes con `lat` y `lng` (NULL si faltan).
+ */
+function _visit_theme_next_zona_restaurantes(\Drupal\node\NodeInterface $node): ?array {
+  $tids = \Drupal::entityQuery('taxonomy_term')
+    ->condition('vid', 'zonas_gastronomicas')
+    ->condition('field_contenido_zona_relacionada.target_id', $node->id())
+    ->accessCheck(TRUE)
+    ->execute();
+  if (!$tids) {
+    return NULL;
+  }
+
+  $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  $nids = \Drupal::entityQuery('node')
+    ->condition('type', 'establecimientos')
+    ->condition('status', 1)
+    ->condition('langcode', $langcode)
+    ->condition('field_zonagast.target_id', array_values($tids), 'IN')
+    ->sort('title', 'ASC')
+    ->accessCheck(TRUE)
+    ->execute();
+  $nodes = \Drupal\node\Entity\Node::loadMultiple($nids);
+
+  // Con varias sedes, el pin va en la más cercana a la zona.
+  $centro = _visit_theme_next_latlong($node);
+
+  $teasers = _visit_theme_next_teasers($nodes);
+  foreach ($teasers as &$teaser) {
+    $sedes = array_filter(_visit_theme_next_sedes($nodes[$teaser['id']]), static fn($s) => $s['lat'] && $s['lng']);
+    if ($centro[0]) {
+      $distancia = static fn($s) => ($s['lat'] - $centro[0]) ** 2 + ($s['lng'] - $centro[1]) ** 2;
+      usort($sedes, static fn($a, $b) => $distancia($a) <=> $distancia($b));
+    }
+    $sede = reset($sedes) ?: [];
+    $teaser['lat'] = $sede['lat'] ?? NULL;
+    $teaser['lng'] = $sede['lng'] ?? NULL;
+  }
+  unset($teaser);
   return $teasers;
 }
 
@@ -645,6 +722,27 @@ function visit_theme_next_preprocess_node(array &$variables) {
   if ((int) $node->id() === 835) {
     $variables['experiencias'] = array_merge($variables['experiencias'], _visit_theme_next_listado('ofertas_stop_over'));
     $variables['#cache']['tags'][] = 'node_list:ofertas_stop_over';
+  }
+
+  // Zonas gastronómicas: "Dónde comer en esta zona" y mapa con los restaurantes.
+  if ($node->bundle() === 'atractivos') {
+    $restaurantes = _visit_theme_next_zona_restaurantes($node);
+    $variables['vn_es_zona'] = $restaurantes !== NULL;
+    $variables['vn_zona_restaurantes'] = $restaurantes ?? [];
+    $puntos = array_values(array_filter($restaurantes ?? [], static fn($r) => $r['lat'] && $r['lng']));
+    $variables['vn_zona_puntos'] = $puntos
+      ? \Drupal\Component\Serialization\Json::encode(array_map(static fn($r) => [
+        'title' => $r['title'],
+        'url' => $r['url'],
+        'image' => $r['image'],
+        'lat' => $r['lat'],
+        'lng' => $r['lng'],
+      ], $puntos))
+      : '';
+    $variables['#cache']['tags'][] = 'taxonomy_term_list:zonas_gastronomicas';
+    if ($restaurantes !== NULL) {
+      $variables['#cache']['tags'][] = 'node_list:establecimientos';
+    }
   }
 
   // Sedes del establecimiento: la principal más las de field_sedes.
@@ -1047,6 +1145,22 @@ function _visit_theme_next_eventos(int $limit, array $opts = []): array {
 }
 
 /**
+ * Coordenadas de field_latlong como [lat, lng]; [NULL, NULL] si faltan.
+ *
+ * Lo normal son dos valores (latitud y longitud), pero varios establecimientos
+ * las tienen juntas en uno solo ("4.69, -74.03").
+ */
+function _visit_theme_next_latlong(\Drupal\node\NodeInterface $node): array {
+  $texto = implode(' ', array_column($node->get('field_latlong')->getValue(), 'value'));
+  if (preg_match_all('/-?\d+\.\d+/', $texto, $m) !== 2) {
+    return [NULL, NULL];
+  }
+  $coords = array_map('floatval', $m[0]);
+  // En Bogotá la latitud es positiva y la longitud negativa.
+  return [max($coords), min($coords)];
+}
+
+/**
  * Sedes de un establecimiento: la principal y las de field_sedes (Paragraphs).
  *
  * La principal sigue en field_direccion / field_latlong porque esos campos los
@@ -1059,14 +1173,12 @@ function _visit_theme_next_sedes(\Drupal\node\NodeInterface $node): array {
   $sedes = [];
   $direccion = trim((string) $node->get('field_direccion')->value);
   if ($direccion !== '') {
-    $coords = array_map('floatval', array_column($node->get('field_latlong')->getValue(), 'value'));
-    $tiene = count($coords) === 2 && $coords[0] && $coords[1];
+    [$lat, $lng] = _visit_theme_next_latlong($node);
     $sedes[] = [
       'nombre' => '',
       'direccion' => $direccion,
-      // En Bogotá la latitud es positiva y la longitud negativa.
-      'lat' => $tiene ? max($coords) : NULL,
-      'lng' => $tiene ? min($coords) : NULL,
+      'lat' => $lat,
+      'lng' => $lng,
     ];
   }
   if ($node->hasField('field_sedes')) {

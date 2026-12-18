@@ -282,8 +282,10 @@
     margin: 0;
     padding: 0;
   }
-  .rutas-sidebar .card-ruta__media { aspect-ratio: 21/9; }
-  .rutas-sidebar .card-ruta__title { font-size: 15px; }
+  .rutas-sidebar .card-ruta__media,
+  .rutas-sidebar .card-blog-post__media { aspect-ratio: 21/9; }
+  .rutas-sidebar .card-ruta__title,
+  .rutas-sidebar .card-blog-post__title { font-size: 15px; }
 
   // ── Subcategorías (carrusel) ──
   .cat-subcats {
@@ -387,13 +389,7 @@
     }
   }
 
-  // ── Blog / También te puede interesar ──
-  .cat-blog {
-    padding: clamp(40px, 6vw, 64px) 0 clamp(56px, 8vw, 96px);
-    background: var(--vn-blanco);
-  }
-  .cat-blog__wrap { max-width: var(--vn-max); margin: 0 auto; padding-inline: var(--vn-pad); }
-  .cat-blog__title,
+  // ── Títulos y grillas de las franjas ──
   .cat-attractions__title,
   .cat-explore__title {
     margin: 0 0 24px;
@@ -403,19 +399,6 @@
     letter-spacing: -0.01em;
     color: var(--vn-gris-oscuro);
   }
-  .cat-blog__desc {
-    margin: -12px 0 24px;
-    max-width: 760px;
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--vn-tinta);
-
-    > :first-child { margin-top: 0; }
-    > :last-child { margin-bottom: 0; }
-    p { margin: 0 0 14px; }
-    a { color: var(--vn-rojo-principal); text-decoration: underline; }
-  }
-  .cat-blog__grid,
   .cat-attractions__grid,
   .cat-explore__grid {
     display: grid;
@@ -534,6 +517,36 @@
     .cat-attractions__head { flex-direction: column; align-items: flex-start; }
   }
 
+  // ── Cuadrícula única de la categoría con filtros por tipo ──
+  .cat-subcats + .cat-mix { margin-top: clamp(40px, 6vw, 64px); }
+  .cat-mix__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 28px;
+
+    :where(html:not(.js)) & { display: none; }
+  }
+  .cat-mix__filter {
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--vn-gris-30);
+    border-radius: 999px;
+    background: var(--vn-blanco);
+    color: var(--vn-gris-oscuro);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--vn-transicion), border-color var(--vn-transicion), color var(--vn-transicion);
+
+    &:hover { border-color: var(--vn-rojo-principal); color: var(--vn-rojo-principal); }
+    &[aria-pressed='true'] { background: var(--vn-rojo-principal); border-color: var(--vn-rojo-principal); color: var(--vn-blanco); }
+    &:focus-visible { outline: 3px solid var(--vn-gris-oscuro); outline-offset: 2px; }
+  }
+  // Sin JavaScript se ven los dos enlaces "Explorar todo".
+  :where(html.js) & .cat-mix__cta:not(.is-active) { display: none; }
+  .cat-mix .cat-attractions__grid > li[hidden] { display: none; }
+
   // ── Sigue explorando Bogotá (otras subcategorías de la misma categoría) ──
   .cat-explore {
     padding: clamp(40px, 6vw, 64px) 0 clamp(56px, 8vw, 96px);
@@ -626,7 +639,6 @@
   }
   @media (max-width: 900px) {
     .cat-subcats__item { width: calc((100% - 14px) / 2); }
-    .cat-blog__grid,
     .cat-attractions__grid,
     .cat-explore__grid { grid-template-columns: repeat(2, 1fr); }
   }
@@ -635,7 +647,7 @@
     .cat-subcats__item { width: min(72vw, 260px); }
     .cat-subcats__arrow { display: none; }
 
-    // "Rutas relacionadas" como carrusel con swipe en móvil
+    // La columna lateral (blogs, rutas) como carrusel con swipe en móvil
     // (prototipo v3, commit d377a61). Sin el padding lateral del sidebar de
     // escritorio: el panel ocupa el ancho del contenedor.
     .rutas-sidebar { padding: 0 0 8px; }
@@ -643,10 +655,9 @@
       @include swipe-row(78%);
     }
 
-    // Blog, Atractivos, Dónde comer y "Sigue explorando" pasan de grilla a
+    // Atractivos, rutas, Dónde comer y "Sigue explorando" pasan de grilla a
     // carrusel con swipe; la tarjeta mide menos del ancho para que asome la
     // siguiente y se entienda que se puede deslizar.
-    .cat-blog__grid { @include swipe-row(82%); }
     .cat-attractions__grid,
     .cat-explore__grid { @include swipe-row(min(64vw, 240px)); }
   }

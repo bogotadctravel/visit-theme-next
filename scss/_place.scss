@@ -573,6 +573,63 @@
   .place-map--embed { height: 420px; background: var(--vn-gris-10); }
   .place-map--embed iframe { width: 100%; height: 100%; border: 0; display: block; }
 
+  // ── Mapa de restaurantes de una zona gastronómica ──
+  .place-map--zone { height: 480px; }
+  .place-map--zone .place-map__transmi { bottom: 32px; } // deja ver la atribución de ArcGIS
+  .place-zone__canvas { width: 100%; height: 100%; }
+  .place-zone__card {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(300px, calc(100% - 80px));
+    padding: 10px 40px 10px 10px;
+    border-radius: 10px;
+    background: var(--vn-blanco);
+    box-shadow: 0 8px 24px rgba(16, 27, 48, 0.25);
+
+    &[hidden] { display: none; }
+  }
+  .place-zone__img {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--vn-gris-10);
+
+    &[hidden] { display: none; }
+  }
+  .place-zone__link {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--vn-gris-oscuro);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover { color: var(--vn-rojo-principal); }
+  }
+  .place-zone__close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: var(--vn-gris-oscuro);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
   // ── Sedes (establecimientos con varias direcciones) ──
   #sedes { scroll-margin-top: calc(var(--vn-bar2-h) + 24px); }
   .place-branches { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--vn-gris-30); }
@@ -851,6 +908,7 @@
     .place-gallery { grid-template-columns: repeat(2, 1fr); }
     .place-map { height: 240px; }
     .place-map--embed { height: 320px; }
+    .place-map--zone { height: 400px; }
 
     // Franjas de "relacionados" como carrusel con swipe en móvil
     // (prototipo v3, commit d377a61).

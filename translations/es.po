@@ -498,3 +498,21 @@ msgstr "¿Dónde estarás?"
 
 msgid "ui.zones"
 msgstr "Zonas"
+
+msgid "Todo"
+msgstr "Todo"
+
+msgid "Rutas"
+msgstr "Rutas"
+
+msgid "Qué ver y hacer"
+msgstr "Qué ver y hacer"
+
+msgid "Filtrar por tipo"
+msgstr "Filtrar por tipo"
+
+msgid "Dónde comer en esta zona"
+msgstr "Dónde comer en esta zona"
+
+msgid "Restaurantes en el mapa"
+msgstr "Restaurantes en el mapa"

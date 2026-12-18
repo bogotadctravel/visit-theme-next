@@ -1,7 +1,7 @@
 {#
   Página de categoría (vocabulario categorias_2026) — estructura del prototipo v3
   (visitbogota3-theme/category.html).
-  Datos: visit_theme_next_preprocess_taxonomy_term() (rutas, atractivos, article)
+  Datos: visit_theme_next_preprocess_taxonomy_term() (vn_mezcla, atractivos, establecimientos, article)
   + taxonomy('subcategorias_2026') para las subcategorías relacionadas.
   Estilos en css/overrides.css (scss/_category.scss); interacción en js/overrides.js.
 #}
@@ -37,7 +37,7 @@
     </div>
   </section>
 
-  {# ================= INTRO + RUTAS RELACIONADAS ================= #}
+  {# ================= INTRO + BLOGS ================= #}
   <section class="cat-layout cat-layout--narrow">
     <div class="cat-layout__wrap">
 
@@ -59,17 +59,17 @@
         {% endif %}
       </article>
 
-      {% if rutas is not empty %}
+      {% if article is not empty %}
       <aside class="rutas-sidebar">
-        <h2 class="rutas-sidebar__title">{{ 'Rutas relacionadas'|t }}</h2>
+        <h2 class="rutas-sidebar__title">{{ term.field_titulo_cronicas.value ?: 'Crónicas'|t }}</h2>
         <ul class="rutas-sidebar__grid">
-          {% for item in rutas|slice(0, 3) %}
+          {% for item in article|slice(0, 4) %}
           <li>
-            <a class="card-ruta" href="{{ item.url }}">
-              <span class="card-ruta__media">
-                <img class="card-ruta__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async">
+            <a class="card-blog-post" href="{{ item.url }}">
+              <span class="card-blog-post__media">
+                <img class="card-blog-post__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async">
               </span>
-              <span class="card-ruta__title">{{ item.title }}</span>
+              <span class="card-blog-post__title">{{ item.title }}</span>
             </a>
           </li>
           {% endfor %}
@@ -125,73 +125,43 @@
   </section>
   {% endif %}
 
-  {# ================= BLOG ================= #}
-  {% if article is not empty %}
-  <section class="cat-blog">
-    <div class="cat-blog__wrap">
-      <h2 class="cat-blog__title">{{ term.field_titulo_cronicas.value ?: 'Crónicas'|t }}</h2>
-      {% if term.field_descripcion_de_cronicas.value %}
-      <div class="cat-blog__desc">{{ term.field_descripcion_de_cronicas.value|raw }}</div>
-      {% endif %}
-      <ul class="cat-blog__grid">
-        {% for item in article|slice(0, 4) %}
-        <li>
-          <a class="card-blog-post" href="{{ item.url }}">
-            <span class="card-blog-post__media">
-              <img class="card-blog-post__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async">
-            </span>
-            <span class="card-blog-post__title">{{ item.title }}</span>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-  {% endif %}
-
   {# ================= DESCARGABLES ================= #}
   {# {% include '@visit_theme_next/includes/_descargables.html.twig' with { items: descargables } only %} #}
 
-  {# ================= ATRACTIVOS ================= #}
-  {% if atractivos is not empty %}
-  <section class="cat-attractions">
+  {# ================= ATRACTIVOS + RUTAS + DÓNDE COMER =================
+     Una sola cuadrícula con los tipos alternados ($vn_mezcla); los botones
+     filtran sin recargar (initCatMix() en js/overrides.js). "Todo" muestra las
+     primeras 12 tarjetas; cada filtro, todas las de su tipo. #}
+  {% if vn_mezcla is not empty %}
+  {% set mix_todo = 12 %}
+  {% set mix_nombres = { atractivos: 'Atractivos'|t, rutas: 'Rutas'|t, establecimientos: 'Dónde comer'|t } %}
+  {% set mix_tipos = [] %}
+  {% for tipo in mix_nombres|keys %}
+    {% if vn_mezcla|filter(i => i.tipo == tipo) is not empty %}{% set mix_tipos = mix_tipos|merge([tipo]) %}{% endif %}
+  {% endfor %}
+  {# "Explorar todo": mismos destinos y misma regla (más de 8) de siempre. #}
+  {% set mix_ctas = [] %}
+  {% if atractivos|length > 8 %}{% set mix_ctas = mix_ctas|merge(['atractivos']) %}{% endif %}
+  {% if establecimientos|length > 8 %}{% set mix_ctas = mix_ctas|merge(['establecimientos']) %}{% endif %}
+  <section class="cat-attractions cat-mix" aria-labelledby="cat-mix-title">
     <div class="cat-attractions__wrap">
       <div class="cat-attractions__head">
-        <h2 class="cat-attractions__title">{{ 'Atractivos'|t }}</h2>
-        {% if atractivos|length > 8 %}
-        <a class="btn btn--ghost cat-attractions__cta" href="{{ path('<front>')|trim('/', 'right') }}/atractivos/{{ term.id() }}">{{ 'Explorar todo'|t }} {{ term.name.value }}</a>
-        {% endif %}
-      </div>
-      <ul class="cat-attractions__grid">
-        {% for item in atractivos|slice(0, 8) %}
-        <li>
-          <a class="card-imperdible" href="{{ item.url }}">
-            <span class="card-imperdible__media">
-              <img class="card-imperdible__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}"
-                alt="" loading="lazy" decoding="async">
-            </span>
-            <span class="card-imperdible__title">{{ item.title }}</span>
-          </a>
-        </li>
+        <h2 class="cat-attractions__title" id="cat-mix-title">{{ mix_tipos|length > 1 ? 'Qué ver y hacer'|t : mix_nombres[mix_tipos|first] }}</h2>
+        {% for tipo in mix_ctas %}
+        <a class="btn btn--ghost cat-attractions__cta cat-mix__cta{% if loop.first %} is-active{% endif %}" data-tipo="{{ tipo }}" href="{{ path('<front>')|trim('/', 'right') }}/{{ tipo }}/{{ term.id() }}">{{ 'Explorar todo'|t }} {{ term.name.value }}</a>
         {% endfor %}
-      </ul>
-    </div>
-  </section>
-  {% endif %}
-
-  {# ================= DÓNDE COMER (establecimientos) ================= #}
-  {% if establecimientos is not empty %}
-  <section class="cat-attractions cat-attractions--eat">
-    <div class="cat-attractions__wrap">
-      <div class="cat-attractions__head">
-        <h2 class="cat-attractions__title">{{ 'Dónde comer'|t }}</h2>
-        {% if establecimientos|length > 8 %}
-        <a class="btn btn--ghost cat-attractions__cta" href="{{ path('<front>')|trim('/', 'right') }}/establecimientos/{{ term.id() }}">{{ 'Explorar todo'|t }} {{ term.name.value }}</a>
-        {% endif %}
       </div>
-      <ul class="cat-attractions__grid">
-        {% for item in establecimientos %}
-        <li>
+      {% if mix_tipos|length > 1 %}
+      <div class="cat-mix__filters" role="group" aria-label="{{ 'Filtrar por tipo'|t }}">
+        <button class="cat-mix__filter" type="button" data-tipo="" aria-pressed="true">{{ 'Todo'|t }}</button>
+        {% for tipo in mix_tipos %}
+        <button class="cat-mix__filter hasAnalytics" data-event="filtro_categoria_{{ tipo }}" type="button" data-tipo="{{ tipo }}" aria-pressed="false">{{ mix_nombres[tipo] }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <ul class="cat-attractions__grid" id="catMixGrid" data-todo="{{ mix_todo }}">
+        {% for item in vn_mezcla %}
+        <li data-tipo="{{ item.tipo }}"{% if mix_tipos|length > 1 and loop.index > mix_todo %} hidden{% endif %}>
           <a class="card-imperdible" href="{{ item.url }}">
             <span class="card-imperdible__media">
               <img class="card-imperdible__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}"

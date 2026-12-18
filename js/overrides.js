@@ -619,26 +619,42 @@
     // desplaza hasta ella y el punto se actualiza), así que se sacan del
     // orden de tabulación y del árbol de accesibilidad. Con teclado y lector
     // se llega directo a los enlaces, donde Enter sí abre la página.
+    // Con opts.dotsByPage hay un punto por página de tarjetas visibles (12
+    // eventos de a 3 = 4 puntos), sin contar las que el CSS oculta en móvil.
+    var shown = items;
+    var perDot = 1;
+    var measure = function () {
+      if (!opts.dotsByPage) return;
+      shown = items.filter(function (item) { return item.offsetWidth > 0; });
+      perDot = Math.max(1, Math.round(track.clientWidth / (step() || 1)));
+    };
+    var dotCount = function () { return Math.ceil(shown.length / perDot); };
+
     var buildDots = function () {
-      if (!dotsWrap || dots.length) return;
+      if (!dotsWrap) return;
+      measure();
+      if (dots.length === dotCount()) return;
+      dots = [];
       dotsWrap.textContent = '';
       dotsWrap.setAttribute('aria-hidden', 'true');
       dotsWrap.removeAttribute('role');
       dotsWrap.removeAttribute('aria-label');
-      items.forEach(function (item, i) {
+      shown.forEach(function (item, n) {
+        if (n % perDot) return;
+        var i = n / perDot;
         var dot = document.createElement('button');
         dot.type = 'button';
         dot.tabIndex = -1;
-        var args = { '@n': i + 1, '@total': items.length, '@nombre': itemName(item) };
+        var args = { '@n': n + 1, '@total': shown.length, '@nombre': itemName(item) };
         dot.setAttribute('aria-label', opts.dotLabel ? opts.dotLabel(args) : Drupal.t('Elemento @n de @total: @nombre', args));
         dot.addEventListener('click', function () {
           picked = i;
-          scrollToItem(i);
+          scrollToItem(n);
         });
         dotsWrap.appendChild(dot);
         dots.push(dot);
       });
-      dotsWrap.style.display = items.length <= 1 ? 'none' : '';
+      dotsWrap.style.display = dots.length <= 1 ? 'none' : '';
     };
     buildDots();
 
@@ -647,10 +663,12 @@
       if (arrows[0]) arrows[0].disabled = track.scrollLeft <= 0;
       if (arrows[1]) arrows[1].disabled = track.scrollLeft >= max;
       if (dots.length) {
-        var index = Math.min(dots.length - 1, Math.round(track.scrollLeft / step()));
+        var index = Math.min(dots.length - 1, Math.round(track.scrollLeft / (step() * perDot)));
+        // La última página puede quedar incompleta: al llegar al final, su punto.
+        if (opts.dotsByPage && max > 0 && track.scrollLeft >= max) index = dots.length - 1;
         // Con varias tarjetas visibles, el scroll se topa antes del último
         // ítem: si se eligió uno de esos, se respeta la elección.
-        if (track.scrollLeft >= max && picked > index) index = picked;
+        if (!opts.dotsByPage && track.scrollLeft >= max && picked > index) index = picked;
         dots.forEach(function (d, i) {
           d.classList.toggle('is-active', i === index);
           if (i === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
@@ -784,6 +802,7 @@
       initTrack({
         trackId: 'eventosTrack',
         dotsId: 'eventosDots',
+        dotsByPage: true,
         arrowSelector: '.vn-home .eventos__arrow',
         itemSelector: '.eventos__item',
         dotLabel: function (a) { return Drupal.t('Evento @n de @total: @nombre', a); },
@@ -959,6 +978,33 @@
 
     initCollapsible(cat);
     initInstagramModal();
+    initCatMix(cat);
+  }
+
+  // Cuadrícula única de la categoría: botones Todo / Atractivos / Rutas /
+  // Dónde comer. El enlace "Explorar todo" cambia con el filtro; un tipo sin
+  // listado propio (rutas) lo oculta.
+  function initCatMix(cat) {
+    var grid = cat.querySelector('#catMixGrid');
+    var filters = [].slice.call(cat.querySelectorAll('.cat-mix__filter'));
+    if (!grid || !filters.length) return;
+    var cards = [].slice.call(grid.children);
+    var ctas = [].slice.call(cat.querySelectorAll('.cat-mix__cta'));
+    var limit = Number(grid.dataset.todo) || cards.length;
+
+    filters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tipo = btn.dataset.tipo;
+        filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        cards.forEach(function (card, i) {
+          card.hidden = tipo ? card.dataset.tipo !== tipo : i >= limit;
+        });
+        ctas.forEach(function (cta, i) {
+          cta.classList.toggle('is-active', tipo ? cta.dataset.tipo === tipo : i === 0);
+        });
+        grid.scrollLeft = 0; // en móvil la cuadrícula es un carrusel
+      });
+    });
   }
 
   // =========================================================
@@ -972,6 +1018,7 @@
     initCollapsible(place);
     initGalleryModal();
     initPlaceMap();
+    initZoneMap();
     initBranches();
   }
 
@@ -1031,6 +1078,120 @@
     } else {
       frames.forEach(load);
     }
+  }
+
+  // Mapa de una zona gastronómica: un pin por restaurante (ArcGIS, el mismo
+  // de "Diseña tu viaje"). Se carga al acercarse a la pantalla. El loader de
+  // ArcGIS define globales `require`/`define`, por eso se inyecta aquí y no
+  // como librería (ver js/disena-tu-viaje/app.js). La lista "Dónde comer en
+  // esta zona" es la alternativa para teclado y lector de pantalla.
+  function initZoneMap() {
+    var box = document.querySelector('.place-map--zone');
+    var data = document.getElementById('zoneMapData');
+    if (!box || !data) return;
+    var places = JSON.parse(data.textContent);
+    var ARCGIS = 'https://js.arcgis.com/4.30/';
+
+    var fallback = function () {
+      var canvas = document.getElementById('zoneMap');
+      if (!canvas || !box.dataset.fallback) return;
+      var iframe = document.createElement('iframe');
+      iframe.title = box.dataset.title;
+      iframe.allowFullscreen = true;
+      iframe.src = box.dataset.fallback;
+      canvas.replaceWith(iframe);
+    };
+
+    var load = function () {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = ARCGIS + 'esri/themes/light/main.css';
+      document.head.appendChild(css);
+      var script = document.createElement('script');
+      script.src = ARCGIS;
+      script.async = true;
+      script.onload = draw;
+      script.onerror = fallback;
+      document.head.appendChild(script);
+    };
+
+    var draw = function () {
+      window.require(['esri/Map', 'esri/views/MapView', 'esri/layers/GraphicsLayer', 'esri/Graphic'], function (EsriMap, MapView, GraphicsLayer, Graphic) {
+        var symbol = function (big) {
+          var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50">' +
+            '<path d="M20 48c-1-3.5-15-17-15-28a15 15 0 0 1 30 0c0 11-14 24.5-15 28z" fill="' + (big ? '#101b30' : '#c62400') + '" stroke="#fff" stroke-width="2.5"/>' +
+            '<circle cx="20" cy="20" r="5.5" fill="#fff"/></svg>';
+          return {
+            type: 'picture-marker',
+            url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
+            width: big ? '40px' : '28px',
+            height: big ? '50px' : '35px',
+            yoffset: big ? '24px' : '17px',
+          };
+        };
+        var layer = new GraphicsLayer();
+        var pins = places.map(function (p, i) {
+          return new Graphic({
+            geometry: { type: 'point', longitude: p.lng, latitude: p.lat },
+            symbol: symbol(false),
+            attributes: { i: i },
+          });
+        });
+        layer.addMany(pins);
+
+        var view = new MapView({
+          container: 'zoneMap',
+          map: new EsriMap({ basemap: 'gray-vector', layers: [layer] }),
+          center: [places[0].lng, places[0].lat],
+          zoom: 15,
+          constraints: { minZoom: 10, maxZoom: 19, rotationEnabled: false },
+          popupEnabled: false,
+          // La rueda y un solo dedo siguen desplazando la página.
+          navigation: { mouseWheelZoomEnabled: false, browserTouchPanEnabled: false },
+          ui: { components: ['zoom', 'attribution'] },
+          padding: { top: 40, right: 20, bottom: 90, left: 20 } // abajo va el botón de transporte,
+        });
+        view.when(function () {
+          if (pins.length > 1) view.goTo(pins, { animate: false }).catch(function () {});
+        }, fallback);
+
+        var card = document.getElementById('zoneMapCard');
+        var img = card.querySelector('img');
+        var link = card.querySelector('a');
+        var current = null;
+        var select = function (pin) {
+          if (current) current.symbol = symbol(false);
+          current = pin;
+          card.hidden = !pin;
+          if (!pin) return;
+          pin.symbol = symbol(true);
+          layer.remove(pin);
+          layer.add(pin); // al frente
+          var p = places[pin.attributes.i];
+          img.hidden = !p.image;
+          if (p.image) img.src = p.image;
+          link.textContent = p.title;
+          link.href = p.url;
+        };
+        var pinAt = function (e) {
+          return view.hitTest(e, { include: [layer] }).then(function (r) {
+            return r.results.length ? r.results[0].graphic : null;
+          });
+        };
+        view.on('click', function (e) { pinAt(e).then(select); });
+        view.on('pointer-move', function (e) {
+          pinAt(e).then(function (pin) { view.container.style.cursor = pin ? 'pointer' : ''; });
+        });
+        card.querySelector('button').addEventListener('click', function () { select(null); });
+      }, fallback);
+    };
+
+    if (!('IntersectionObserver' in window)) return load();
+    new IntersectionObserver(function (entries, obs) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      obs.disconnect();
+      load();
+    }, { rootMargin: '300px 0px' }).observe(box);
   }
 
   // =========================================================

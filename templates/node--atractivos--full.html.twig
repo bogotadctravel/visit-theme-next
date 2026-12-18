@@ -65,7 +65,8 @@
         {# Galería y mapa viven aquí (no como secciones aparte a ancho completo)
            para que el sidebar sticky tenga contenido al lado y no quede un
            hueco en blanco cuando el cuerpo de texto es corto. #}
-        {% if node.field_picgallery|length > 0 %}
+        {#- Las zonas gastronómicas no llevan galería: muestran sus restaurantes. -#}
+        {% if node.field_picgallery|length > 0 and not vn_es_zona %}
         <div class="place-block">
           <h2 class="place-block__title">{{ 'Galería'|t }}</h2>
           <ul class="place-gallery">
@@ -81,7 +82,29 @@
           </ul>
         </div>
         {% endif %}
-        {% if arcgis_url or (lat and lng) %}
+        {% set mapa_url = arcgis_url ?: (lat and lng ? 'https://lab.visitbogota.co/iframeMap/?lat=' ~ lat ~ '&lon=' ~ lng : '') %}
+        {% if vn_zona_puntos %}
+        {#- Zona gastronómica: un pin por restaurante (initZoneMap() en
+            js/overrides.js). Si ArcGIS no carga, se usa el mapa de data-fallback. -#}
+        <div class="place-block">
+          <h2 class="place-block__title">{{ 'Restaurantes en el mapa'|t }}</h2>
+          <div class="place-map place-map--embed place-map--zone" data-fallback="{{ mapa_url }}" data-title="{{ 'Mapa'|t }}: {{ node.getTitle() }}">
+            <div class="place-zone__canvas" id="zoneMap" role="region" aria-label="{{ 'Mapa'|t }}: {{ node.getTitle() }}"></div>
+            <div class="place-zone__card" id="zoneMapCard" hidden>
+              <img class="place-zone__img" src="data:," alt="">
+              <a class="place-zone__link hasAnalytics" data-event="mapa_zona_restaurante" href="#"></a>
+              <button class="place-zone__close" type="button" aria-label="{{ 'ui.close'|t }}"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <script type="application/json" id="zoneMapData">{{ vn_zona_puntos|raw }}</script>
+            {% if lat and lng %}
+            <a class="place-map__transmi" href="https://lab.visitbogota.co/transmilenio/?latdestino={{ lat }}&longdestino={{ lng }}&title={{ node.getTitle()|url_encode }}" target="_blank" rel="noopener noreferrer">
+              <img src="/{{ subtheme_path ?: directory }}/images/transmilenio-logo.png" alt="" aria-hidden="true">
+              <span>{{ 'Cómo llegar en transporte público'|t }}</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% elseif arcgis_url or (lat and lng) %}
         <div class="place-block">
           <h2 class="place-block__title">{{ 'ui.how_to_get_there'|t }}</h2>
           <div class="place-map place-map--embed{% if arcgis_url %} hasAnalytics{% endif %}"{% if arcgis_url %} data-event="google_maps_iframe_loaded"{% endif %}>
@@ -156,6 +179,29 @@
 
     </div>
   </section>
+
+  {# ================= DÓNDE COMER EN ESTA ZONA ================= #}
+  {% if vn_zona_restaurantes is not empty %}
+  <section class="cat-related cat-related--zone" aria-labelledby="zona-comer-title">
+    <div class="cat-related__head">
+      <h2 class="cat-related__title" id="zona-comer-title">{{ 'Dónde comer en esta zona'|t }}</h2>
+    </div>
+    <div class="cat-related__group">
+      <ul class="cat-related__grid cat-related__grid--atractivos">
+        {% for item in vn_zona_restaurantes %}
+        <li>
+          <a class="card-imperdible" href="{{ item.url }}">
+            <span class="card-imperdible__media">
+              <img class="card-imperdible__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="card-imperdible__title">{{ item.title }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
 
   {# ================= LUGARES RELACIONADOS ================= #}
   {% set relacionados = nodos_cercanos ?: contenidos_relacionados %}
