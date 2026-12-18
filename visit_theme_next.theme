@@ -254,32 +254,34 @@ function visit_theme_next_preprocess_taxonomy_term(array &$variables) {
     return;
   }
 
-  /** @var \Drupal\idt_theme_support\Service\ContentLoader $content_loader */
-  $content_loader = \Drupal::service('idt_theme_support.content_loader');
   $tid = (int) $term->id();
 
   // Versión liviana de getNodesTeaserByCategory(): la página solo pinta
   // título, URL e imagen de cada tarjeta (ver _visit_theme_next_category_teasers).
-  $variables['atractivos']      = _visit_theme_next_category_teasers('atractivos', $tid, 12);
-  $variables['establecimientos'] = _visit_theme_next_category_teasers('establecimientos', $tid, 12);
+  // La categoría muestra todos sus lugares (NULL = sin límite); la subcategoría, 12.
+  $limite = $term->bundle() === 'categorias_2026' ? NULL : 12;
+  $variables['atractivos']      = _visit_theme_next_category_teasers('atractivos', $tid, $limite);
+  $variables['establecimientos'] = _visit_theme_next_category_teasers('establecimientos', $tid, $limite);
   $variables['article']         = _visit_theme_next_category_teasers('article', $tid, 8);
   if ($term->bundle() === 'categorias_2026') {
-    // Rutas de la cuadrícula de la categoría: orden personalizado si el
-    // editor curó rutas en field_rutas_destacadas (referencia a nodos `rutas`,
-    // respeta el orden en que se arrastraron en el widget — mismo patrón que
-    // field_atractivo_asociado en itinerarios, más abajo). Sin ese campo (o
-    // vacío), cae al orden automático por categoría de siempre.
+    // Rutas de la cuadrícula de la categoría: primero las que el editor curó
+    // en field_rutas_destacadas (referencia a nodos `rutas`, en el orden en que
+    // se arrastraron en el widget) y después las demás de la categoría.
+    $variables['rutas'] = _visit_theme_next_category_teasers('rutas', $tid, NULL);
     if ($term->hasField('field_rutas_destacadas') && !$term->get('field_rutas_destacadas')->isEmpty()) {
-      $variables['rutas'] = $content_loader->getTeasersFromEntities(
-        $term->get('field_rutas_destacadas')->referencedEntities()
-      );
-    }
-    else {
-      $variables['rutas'] = _visit_theme_next_category_teasers('rutas', $tid, 12);
+      $curadas = _visit_theme_next_teasers(array_filter(
+        $term->get('field_rutas_destacadas')->referencedEntities(),
+        fn($ruta) => $ruta->access('view')
+      ));
+      $ids = array_column($curadas, 'id');
+      $variables['rutas'] = array_merge($curadas, array_filter(
+        $variables['rutas'],
+        fn($ruta) => !in_array($ruta['id'], $ids)
+      ));
     }
     $variables['vn_mezcla'] = _visit_theme_next_mezcla([
       'atractivos' => $variables['atractivos'],
-      'rutas' => array_slice($variables['rutas'], 0, 12),
+      'rutas' => $variables['rutas'],
       'establecimientos' => $variables['establecimientos'],
     ]);
   }
@@ -315,7 +317,7 @@ function visit_theme_next_preprocess_taxonomy_term(array &$variables) {
  * Devuelve las claves que usan las plantillas de término: title, url,
  * image ('grande') e image_full ('ancho').
  */
-function _visit_theme_next_category_teasers(string $type, int $tid, int $limit): array {
+function _visit_theme_next_category_teasers(string $type, int $tid, ?int $limit): array {
   $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
 
   $query = \Drupal::entityQuery('node')
@@ -327,8 +329,10 @@ function _visit_theme_next_category_teasers(string $type, int $tid, int $limit):
     // el resto conserva el orden de siempre (nid).
     ->sort('sticky', 'DESC')
     ->sort('nid', 'ASC')
-    ->range(0, $limit)
     ->accessCheck(TRUE);
+  if ($limit !== NULL) {
+    $query->range(0, $limit);
+  }
   $query->condition($query->orConditionGroup()
     ->condition('field_turcat.target_id', $tid)
     ->condition('field_tursubcat.target_id', $tid));

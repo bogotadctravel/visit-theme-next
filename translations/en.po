@@ -942,8 +942,8 @@ msgstr "All"
 msgid "Rutas"
 msgstr "Routes"
 
-msgid "Qué ver y hacer"
-msgstr "What to see and do"
+msgid "Lugares y planes de @categoria"
+msgstr "Places and plans: @categoria"
 
 msgid "Filtrar por tipo"
 msgstr "Filter by type"

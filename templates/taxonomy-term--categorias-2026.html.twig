@@ -130,10 +130,9 @@
 
   {# ================= ATRACTIVOS + RUTAS + DÓNDE COMER =================
      Una sola cuadrícula con los tipos alternados ($vn_mezcla); los botones
-     filtran sin recargar (initCatMix() en js/overrides.js). "Todo" muestra las
-     primeras 12 tarjetas; cada filtro, todas las de su tipo. #}
+     filtran sin recargar (initCatMix() en js/overrides.js). Salen todos los
+     contenidos de la categoría, sin límite. #}
   {% if vn_mezcla is not empty %}
-  {% set mix_todo = 12 %}
   {% set mix_nombres = { atractivos: 'Atractivos'|t, rutas: 'Rutas'|t, establecimientos: 'Dónde comer'|t } %}
   {% set mix_tipos = [] %}
   {% for tipo in mix_nombres|keys %}
@@ -146,7 +145,7 @@
   <section class="cat-attractions cat-mix" aria-labelledby="cat-mix-title">
     <div class="cat-attractions__wrap">
       <div class="cat-attractions__head">
-        <h2 class="cat-attractions__title" id="cat-mix-title">{{ mix_tipos|length > 1 ? 'Qué ver y hacer'|t : mix_nombres[mix_tipos|first] }}</h2>
+        <h2 class="cat-attractions__title" id="cat-mix-title">{{ 'Lugares y planes de @categoria'|t({'@categoria': term.name.value}) }}</h2>
         {% for tipo in mix_ctas %}
         <a class="btn btn--ghost cat-attractions__cta cat-mix__cta{% if loop.first %} is-active{% endif %}" data-tipo="{{ tipo }}" href="{{ path('<front>')|trim('/', 'right') }}/{{ tipo }}/{{ term.id() }}">{{ 'Explorar todo'|t }} {{ term.name.value }}</a>
         {% endfor %}
@@ -159,9 +158,9 @@
         {% endfor %}
       </div>
       {% endif %}
-      <ul class="cat-attractions__grid" id="catMixGrid" data-todo="{{ mix_todo }}">
+      <ul class="cat-attractions__grid" id="catMixGrid">
         {% for item in vn_mezcla %}
-        <li data-tipo="{{ item.tipo }}"{% if mix_tipos|length > 1 and loop.index > mix_todo %} hidden{% endif %}>
+        <li data-tipo="{{ item.tipo }}">
           <a class="card-imperdible" href="{{ item.url }}">
             <span class="card-imperdible__media">
               <img class="card-imperdible__img" src="{{ item.image_full ?: item.image ?: 'https://placehold.co/600x400' }}"

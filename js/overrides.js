@@ -990,14 +990,13 @@
     if (!grid || !filters.length) return;
     var cards = [].slice.call(grid.children);
     var ctas = [].slice.call(cat.querySelectorAll('.cat-mix__cta'));
-    var limit = Number(grid.dataset.todo) || cards.length;
 
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var tipo = btn.dataset.tipo;
         filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-        cards.forEach(function (card, i) {
-          card.hidden = tipo ? card.dataset.tipo !== tipo : i >= limit;
+        cards.forEach(function (card) {
+          card.hidden = !!tipo && card.dataset.tipo !== tipo;
         });
         ctas.forEach(function (cta, i) {
           cta.classList.toggle('is-active', tipo ? cta.dataset.tipo === tipo : i === 0);

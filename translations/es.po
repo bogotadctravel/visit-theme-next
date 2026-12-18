@@ -505,8 +505,8 @@ msgstr "Todo"
 msgid "Rutas"
 msgstr "Rutas"
 
-msgid "Qué ver y hacer"
-msgstr "Qué ver y hacer"
+msgid "Lugares y planes de @categoria"
+msgstr "Lugares y planes de @categoria"
 
 msgid "Filtrar por tipo"
 msgstr "Filtrar por tipo"
