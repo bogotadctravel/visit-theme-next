@@ -65,8 +65,8 @@
         {# Galería y mapa viven aquí (no como secciones aparte a ancho completo)
            para que el sidebar sticky tenga contenido al lado y no quede un
            hueco en blanco cuando el cuerpo de texto es corto. #}
-        {#- Las zonas gastronómicas no llevan galería: muestran sus restaurantes. -#}
-        {% if node.field_picgallery|length > 0 and not vn_es_zona %}
+        {#- Las zonas gastronómicas con restaurantes los muestran en lugar de la galería. -#}
+        {% if node.field_picgallery|length > 0 and vn_zona_restaurantes|default([]) is empty %}
         <div class="place-block">
           <h2 class="place-block__title">{{ 'Galería'|t }}</h2>
           <ul class="place-gallery">
